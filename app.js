@@ -499,6 +499,8 @@
   }
 
   /* ---- الصلوات اللي خرج وقتها النهاردة ولسه ما اتعلّمتش ---- */
+  var SALAH_CUT = { Fajr: 'Sunrise', Dhuhr: 'Asr', Asr: 'Maghrib', Maghrib: 'Isha' };
+
   function minutesOf(hm) {
     var m = /^(\d{1,2}):(\d{2})/.exec(String(hm || ''));
     return m ? (+m[1]) * 60 + (+m[2]) : null;
@@ -512,13 +514,15 @@
     if (t) {
       var now = new Date();
       var nowMin = now.getHours() * 60 + now.getMinutes();
-      for (var i = 0; i < SALAH.length - 1; i++) {
-        /* وقت الصلاة بيخلص أول ما يدخل وقت اللي بعدها */
-        var nextMin = minutesOf(t[SALAH[i + 1][0]]);
-        if (nextMin === null || nowMin < nextMin) continue;
-        if (sstate.done[SALAH[i][0]]) continue;
-        names.push(SALAH[i][1]);
-      }
+      SALAH.forEach(function (p) {
+        /* وقت الصلاة بيخلص عند بداية اللي بعده؛ الفجر بيخلص بالشروق */
+        var cut = SALAH_CUT[p[0]];
+        if (!cut) return;
+        var cutMin = minutesOf(t[cut]);
+        if (cutMin === null || nowMin < cutMin) return;
+        if (sstate.done[p[0]]) return;
+        names.push(p[1]);
+      });
     }
     var txt = '';
     if (names.length) {
