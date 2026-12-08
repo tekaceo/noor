@@ -142,8 +142,9 @@ main{position:relative;z-index:1}
   font-family:var(--display);
   font-size:clamp(2rem,8vw,2.9rem);
   font-weight:500;
-  line-height:1.8;
-  padding-top:.12em;
+  line-height:2;
+  padding-top:.42em;
+  padding-bottom:.06em;
   margin:0 0 clamp(20px,4vw,30px);
   color:var(--ink);
 }
