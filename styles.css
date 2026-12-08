@@ -1118,7 +1118,7 @@ main::-webkit-scrollbar{display:none}
 .switch.is-on .switch-knob{inset-inline-start:calc(100% - 25px);background:#12100B}
 .set-note{margin:8px 0 0;font-size:.74rem;line-height:1.75;color:var(--muted)}
 /* home dua card */
-.dua-card{padding:20px 22px 18px;margin:0 0 14px}
+.dua-card{padding:20px 22px 18px;margin:8px 0 14px}
 .dua-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .dua-kicker{font-size:.72rem;letter-spacing:.02em;color:var(--gold);font-weight:500}
 .dua-next{font-size:.76rem;padding:7px 14px}
