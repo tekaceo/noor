@@ -27,7 +27,7 @@
   document.documentElement.setAttribute('data-theme',t);
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=17">
+<link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
 
@@ -296,13 +296,14 @@
     </div>
     <p class="set-note" id="notify-note">الإشعارات بتتبعت بس والموقع مفتوح في تاب — المتصفحات مش بتسمح لموقع ثابت يبعت إشعار وهو مقفول.</p>
 
-    <div class="set-row" id="install-row" hidden>
+    <div class="set-row" id="install-row">
       <div class="set-copy">
         <p class="set-name">ثبّت التطبيق</p>
-        <p class="set-sub">يفتح من الشاشة الرئيسية زي أي تطبيق، ويشتغل أوفلاين.</p>
+        <p class="set-sub" id="install-sub">يفتح من الشاشة الرئيسية زي أي تطبيق، ويشتغل أوفلاين.</p>
       </div>
-      <button class="install-btn" id="install-btn" type="button">تثبيت</button>
+      <button class="install-btn" id="install-btn" type="button" hidden>تثبيت</button>
     </div>
+    <p class="set-note" id="install-hint" hidden></p>
 
     <div class="set-row">
       <div class="set-copy">
@@ -317,6 +318,6 @@
   </div>
 </div>
 
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

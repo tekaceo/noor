@@ -439,7 +439,7 @@
   });
   $('#view-adhkar .progress-row').appendChild(resetAdhBtn);
 
-  fetch('adhkar.json?v=17', { cache: 'force-cache' })
+  fetch('adhkar.json?v=18', { cache: 'force-cache' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       ADH.data = j;
@@ -814,41 +814,66 @@
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   }
 
-  function hideInstall() {
-    var row = $('#install-row');
-    if (row) row.hidden = true;
+  function isInAppBrowser() {
+    var ua = navigator.userAgent || '';
+    return /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Twitter|Snapchat|TikTok|MicroMessenger/i.test(ua);
   }
 
-  function showInstall() {
-    var row = $('#install-row');
+  function isIOS() {
+    var ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function installHintText() {
+    var ua = navigator.userAgent || '';
+    if (isInAppBrowser()) return 'أنت فاتح اللينك جوه تطبيق تاني. افتحه في كروم أو سفاري الأول، وبعدها ثبّته من هناك.';
+    if (isIOS()) return 'من زرار المشاركة (مربّع وفيه سهم فوق) اختار «Add to Home Screen» أو «إضافة إلى الشاشة الرئيسية».';
+    if (/Android/i.test(ua)) return 'من قائمة ⋮ فوق يمين في كروم اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+    return 'من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+  }
+
+  function renderInstall() {
+    var row = $('#install-row'), btn = $('#install-btn'), hint = $('#install-hint');
     if (!row) return;
-    row.hidden = isStandalone();
+    row.hidden = false;
+    if (isStandalone()) {
+      if (btn) btn.hidden = true;
+      if (hint) { hint.hidden = false; hint.textContent = 'التطبيق متثبت على الشاشة الرئيسية.'; }
+      return;
+    }
+    if (deferredPrompt) {
+      if (btn) btn.hidden = false;
+      if (hint) hint.hidden = true;
+      return;
+    }
+    if (btn) btn.hidden = true;
+    if (hint) { hint.hidden = false; hint.textContent = installHintText(); }
   }
 
   function initPWA() {
-    if (isStandalone()) hideInstall();
+    renderInstall();
 
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferredPrompt = e;
-      showInstall();
+      renderInstall();
     });
 
     window.addEventListener('appinstalled', function () {
       deferredPrompt = null;
-      hideInstall();
+      renderInstall();
     });
 
     var btn = $('#install-btn');
     if (btn) {
       btn.addEventListener('click', function () {
-        if (!deferredPrompt) { hideInstall(); return; }
+        if (!deferredPrompt) { renderInstall(); return; }
         try {
           deferredPrompt.prompt();
           var choice = deferredPrompt.userChoice;
-          var done = function () { deferredPrompt = null; hideInstall(); };
+          var done = function () { deferredPrompt = null; renderInstall(); };
           if (choice && choice.then) choice.then(done); else done();
-        } catch (e) { deferredPrompt = null; hideInstall(); }
+        } catch (e) { deferredPrompt = null; renderInstall(); }
       });
     }
 
