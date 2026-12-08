@@ -273,13 +273,26 @@
   }
 
   var BEAD_N = 33;
+  var BEAD_ROT = -7;
+  var BEAD_CX = 160, BEAD_CY = 166;
   var BEAD_LOOP = [
-    { a: [163, 38], c1: [200, 44], c2: [271, 114], b: [270, 198] },
-    { a: [270, 198], c1: [269, 256], c2: [222, 288], b: [162, 288] },
-    { a: [162, 288], c1: [100, 288], c2: [51, 254], b: [50, 198] },
-    { a: [50, 198], c1: [49, 114], c2: [126, 44], b: [163, 38] }
+    { a: [161, 40], c1: [188, 44], c2: [262, 112], b: [262, 196] },
+    { a: [262, 196], c1: [262, 246], c2: [220, 274], b: [161, 274] },
+    { a: [161, 274], c1: [102, 274], c2: [60, 246], b: [60, 196] },
+    { a: [60, 196], c1: [60, 112], c2: [134, 44], b: [161, 40] }
   ];
-  var BEADS = { pts: [], cum: [0], total: 0, st: [], active: 0 };
+  var BEADS = { pts: [], cum: [0], total: 0, st: [], active: 0, bottom: [161, 274] };
+
+  function rotPt(p) {
+    var a = BEAD_ROT * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    var x = p[0] - BEAD_CX, y = p[1] - BEAD_CY;
+    return [BEAD_CX + x * c - y * s, BEAD_CY + x * s + y * c];
+  }
+
+  function rotVec(v) {
+    var a = BEAD_ROT * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    return [v[0] * c - v[1] * s, v[0] * s + v[1] * c];
+  }
 
   function bezPt(a, c1, c2, b, t) {
     var mt = 1 - t, w0 = mt * mt * mt, w1 = 3 * mt * mt * t, w2 = 3 * mt * t * t, w3 = t * t * t;
@@ -288,11 +301,11 @@
   }
 
   function buildLoop() {
-    var pts = [], cum = [0], i, k, seg, STEPS = 40;
+    var pts = [], cum = [0], i, k, seg, STEPS = 44;
     for (i = 0; i < BEAD_LOOP.length; i++) {
       seg = BEAD_LOOP[i];
       for (k = (i ? 1 : 0); k <= STEPS; k++) {
-        pts.push(bezPt(seg.a, seg.c1, seg.c2, seg.b, k / STEPS));
+        pts.push(rotPt(bezPt(seg.a, seg.c1, seg.c2, seg.b, k / STEPS)));
       }
     }
     for (i = 1; i < pts.length; i++) {
@@ -300,6 +313,10 @@
                                       Math.pow(pts[i][1] - pts[i - 1][1], 2)));
     }
     BEADS.pts = pts; BEADS.cum = cum; BEADS.total = cum[cum.length - 1];
+
+    var low = pts[0];
+    for (i = 1; i < pts.length; i++) if (pts[i][1] > low[1]) low = pts[i];
+    BEADS.bottom = low;
   }
 
   function loopAt(len) {
@@ -331,27 +348,29 @@
     });
     var inner = svgEl('g', { 'class': 'tbead-in' });
 
-    inner.appendChild(svgEl('circle', { r: 8.4, 'class': 'tbead-body' }));
+    inner.appendChild(svgEl('circle', { r: 9, 'class': 'tbead-body' }));
 
     var grain = svgEl('g', {
       'class': 'tbead-grain',
       'clip-path': 'url(#beadClip)',
-      transform: 'rotate(' + (((i * 47) % 170) - 85) + ')'
+      transform: 'rotate(' + (((i * 53) % 180) - 90) + ')'
     });
     [
-      'M-9.8 -3.6 C-4.4 -5.9 3.6 -2.4 9.8 -4.5',
-      'M-9.8 0.2 C-3.2 -1.9 3.2 2.3 9.8 0',
-      'M-9.8 3.9 C-4.2 2.5 4.2 4.9 9.8 3.4'
+      'M-10.4 -4.2 C-4.6 -6.6 3.8 -2.8 10.4 -5',
+      'M-10.4 -0.4 C-3.4 -2.6 3.4 2.4 10.4 -0.2',
+      'M-10.4 3.4 C-4.4 1.8 4.4 4.6 10.4 3',
+      'M-10.4 6.4 C-4.6 5.2 4.6 7.4 10.4 6.2'
     ].forEach(function (d) { grain.appendChild(svgEl('path', { d: d })); });
-    grain.appendChild(svgEl('path', { d: 'M-9.8 1.7 C-3 0.3 3 3.5 9.8 2.1', 'class': 'tg-hi' }));
+    grain.appendChild(svgEl('path', { d: 'M-10.4 1.6 C-3 0.2 3 3.6 10.4 2.2', 'class': 'tg-hi' }));
     inner.appendChild(grain);
 
+    inner.appendChild(svgEl('circle', { r: 7.7, 'class': 'tbead-bevel' }));
     inner.appendChild(svgEl('ellipse', {
       'class': 'tbead-spec',
-      cx: -2.9, cy: -3.3, rx: 3.5, ry: 2.3,
-      transform: 'rotate(-26 -2.9 -3.3)'
+      cx: -3, cy: -3.6, rx: 3.4, ry: 2.2,
+      transform: 'rotate(-28 -3 -3.6)'
     }));
-    inner.appendChild(svgEl('circle', { r: 8.4, 'class': 'tbead-rim' }));
+    inner.appendChild(svgEl('circle', { r: 9, 'class': 'tbead-rim' }));
 
     g.appendChild(inner);
     return g;
@@ -366,8 +385,10 @@
     if (strand) {
       var d = 'M' + BEAD_LOOP[0].a[0] + ' ' + BEAD_LOOP[0].a[1];
       BEAD_LOOP.forEach(function (sg) {
-        d += ' C' + sg.c1[0] + ' ' + sg.c1[1] + ' ' + sg.c2[0] + ' ' + sg.c2[1] +
-             ' ' + sg.b[0] + ' ' + sg.b[1];
+        var a = rotPt(sg.c1), b = rotPt(sg.c2), c = rotPt(sg.b);
+        d += ' C' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' ' +
+             b[0].toFixed(1) + ' ' + b[1].toFixed(1) + ' ' +
+             c[0].toFixed(1) + ' ' + c[1].toFixed(1);
       });
       strand.setAttribute('d', d + ' Z');
     }
@@ -382,18 +403,18 @@
       var p = loopAt(len);
       var tg = loopTangent(len);
       var nx = tg[1], ny = -tg[0];
-      if ((p[0] - 160) * nx + (p[1] - 168) * ny < 0) { nx = -nx; ny = -ny; }
+      if ((p[0] - 160) * nx + (p[1] - 166) * ny < 0) { nx = -nx; ny = -ny; }
       BEADS.st.push({ x: p[0], y: p[1], tx: tg[0], ty: tg[1], nx: nx, ny: ny });
 
       var bead = makeBead(p[0], p[1], i);
-      bead.style.setProperty('--lx', (nx * 2.4).toFixed(2) + 'px');
-      bead.style.setProperty('--ly', (ny * 2.4).toFixed(2) + 'px');
+      bead.style.setProperty('--lx', (nx * 2.6).toFixed(2) + 'px');
+      bead.style.setProperty('--ly', (ny * 2.6).toFixed(2) + 'px');
       g.appendChild(bead);
 
       if (shadow) {
         shadow.appendChild(svgEl('ellipse', {
-          cx: (p[0] + 1.5).toFixed(2), cy: (p[1] + 3.6).toFixed(2),
-          rx: 7.6, ry: 6.2
+          cx: (p[0] + 1.8).toFixed(2), cy: (p[1] + 4.4).toFixed(2),
+          rx: 8.4, ry: 6.8
         }));
       }
     }
@@ -405,31 +426,43 @@
     var tail = $('#tbeads-tail');
     if (!tail) return;
     tail.innerHTML = '';
-    var bx = 161, by = 288;
+    var bx = BEADS.bottom[0], by = BEADS.bottom[1];
 
-    tail.appendChild(svgEl('path', {
-      'class': 'tj-string', d: 'M' + bx + ' ' + (by + 8) + ' V' + (by + 15)
-    }));
     tail.appendChild(svgEl('ellipse', {
-      'class': 'tj-bead', cx: bx, cy: by, rx: 8.4, ry: 10.4
-    }));
-    tail.appendChild(svgEl('ellipse', {
-      'class': 'tj-rim', cx: bx, cy: by, rx: 8.4, ry: 10.4
-    }));
-    tail.appendChild(svgEl('ellipse', {
-      'class': 'tj-knot', cx: bx, cy: by + 18, rx: 4.2, ry: 3.4
+      'class': 'tj-shadow', cx: (bx + 1.6).toFixed(2), cy: (by + 26).toFixed(2),
+      rx: 11, ry: 7
     }));
     tail.appendChild(svgEl('path', {
-      'class': 'tassel-band', d: 'M' + (bx - 4.6) + ' ' + (by + 21) + ' Q' + bx + ' ' + (by + 23.4) + ' ' + (bx + 4.6) + ' ' + (by + 21)
+      'class': 'tj-string', d: 'M' + bx.toFixed(1) + ' ' + (by + 10).toFixed(1) +
+        ' V' + (by + 15).toFixed(1)
+    }));
+    tail.appendChild(svgEl('ellipse', {
+      'class': 'tj-bead', cx: bx.toFixed(1), cy: by.toFixed(1), rx: 9.4, ry: 12.4
+    }));
+    tail.appendChild(svgEl('ellipse', {
+      'class': 'tj-rim', cx: bx.toFixed(1), cy: by.toFixed(1), rx: 9.4, ry: 12.4
+    }));
+    tail.appendChild(svgEl('ellipse', {
+      'class': 'tj-spec', cx: (bx - 3.2).toFixed(1), cy: (by - 4.6).toFixed(1), rx: 3.2, ry: 4.6
+    }));
+    tail.appendChild(svgEl('ellipse', {
+      'class': 'tj-knot', cx: bx.toFixed(1), cy: (by + 19).toFixed(1), rx: 4.4, ry: 3.6
     }));
     tail.appendChild(svgEl('path', {
-      'class': 'tassel-threads',
-      d: 'M' + (bx - 3.4) + ' ' + (by + 22) + ' L' + (bx - 9) + ' ' + (by + 36) +
-         ' M' + (bx - 1.6) + ' ' + (by + 22.4) + ' L' + (bx - 4.4) + ' ' + (by + 37) +
-         ' M' + bx + ' ' + (by + 22.6) + ' L' + bx + ' ' + (by + 37.4) +
-         ' M' + (bx + 1.6) + ' ' + (by + 22.4) + ' L' + (bx + 4.4) + ' ' + (by + 37) +
-         ' M' + (bx + 3.4) + ' ' + (by + 22) + ' L' + (bx + 9) + ' ' + (by + 36)
+      'class': 'tassel-band',
+      d: 'M' + (bx - 5.2).toFixed(1) + ' ' + (by + 22).toFixed(1) +
+         ' Q' + bx.toFixed(1) + ' ' + (by + 24.6).toFixed(1) + ' ' +
+         (bx + 5.2).toFixed(1) + ' ' + (by + 22).toFixed(1)
     }));
+
+    var threads = [];
+    var spans = [-10.5, -6.6, -2.6, 1.2, 5, 9.4];
+    spans.forEach(function (dx, k) {
+      var len = 22 + (k % 2 ? 2.5 : 0);
+      threads.push('M' + (bx + dx * 0.32).toFixed(1) + ' ' + (by + 23).toFixed(1) +
+                   ' L' + (bx + dx).toFixed(1) + ' ' + (by + 23 + len).toFixed(1));
+    });
+    tail.appendChild(svgEl('path', { 'class': 'tassel-threads', d: threads.join(' ') }));
   }
 
   function buildStar() {

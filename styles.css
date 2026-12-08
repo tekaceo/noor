@@ -1950,10 +1950,10 @@ main::-webkit-scrollbar{display:none}
 /* الخيط والخرزات — سبحة خشب حقيقية: حبيبات، لمعة، وظل */
 .tbeads-string{
   fill:none;
-  stroke:#2B1C0E;
-  stroke-width:2.4;
+  stroke:#241708;
+  stroke-width:2.8;
   stroke-linecap:round;
-  opacity:.9;
+  opacity:.95;
 }
 .tbead-in{
   transition:transform .42s cubic-bezier(.34,1.56,.64,1);
@@ -1975,6 +1975,12 @@ main::-webkit-scrollbar{display:none}
   stroke-width:.7;
 }
 .tbead-spec{fill:url(#specG)}
+.tbead-bevel{
+  fill:none;
+  stroke:#FFD9A6;
+  stroke-opacity:.12;
+  stroke-width:1.4;
+}
 .tbead-rim{
   fill:none;
   stroke:#432508;
@@ -2013,6 +2019,12 @@ main::-webkit-scrollbar{display:none}
   stroke-linecap:round;
 }
 .tj-knot{fill:url(#woodGDone)}
+.tj-spec{fill:url(#specG)}
+.tj-shadow{
+  fill:#000;
+  opacity:var(--bead-shadow-op,.42);
+  filter:blur(3px);
+}
 .tassel-band{
   fill:none;
   stroke:#8A5A28;
