@@ -439,7 +439,7 @@
   });
   $('#view-adhkar .progress-row').appendChild(resetAdhBtn);
 
-  fetch('adhkar.json?v=14', { cache: 'force-cache' })
+  fetch('adhkar.json?v=15', { cache: 'force-cache' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       ADH.data = j;
@@ -762,7 +762,7 @@
   /* ============================================================
      DHIKR TOAST  (every 15 min, quiet)
      ============================================================ */
-  var DHIKR = [
+  var DHIKR_TOAST = [
     'سبحان الله',
     'الحمد لله',
     'الله أكبر',
@@ -783,14 +783,14 @@
 
   function showDhikr(force) {
     if (!dhikrOn) return;
-    if (document.hidden) return;
+    if (!force && document.hidden) return;
     if (!force && (current === 'adhkar' || current === 'tasbih')) return;
     if (!$('#settings-sheet').hidden) return;
-    var i = Math.floor(Math.random() * DHIKR.length);
-    if (i === dhikrLast) i = (i + 1) % DHIKR.length;
+    var i = Math.floor(Math.random() * DHIKR_TOAST.length);
+    if (i === dhikrLast) i = (i + 1) % DHIKR_TOAST.length;
     dhikrLast = i;
     var el = $('#dhikr-toast');
-    el.querySelector('.dt-text').textContent = DHIKR[i];
+    el.querySelector('.dt-text').textContent = DHIKR_TOAST[i];
     el.classList.add('is-on');
     clearTimeout(dhikrHide);
     dhikrHide = setTimeout(function () { el.classList.remove('is-on'); }, 9000);
