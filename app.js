@@ -800,6 +800,12 @@
     }
     var note = $('#notify-note');
     if (note) note.textContent = notifyNote();
+    var nsub = $('#notify-sub');
+    if (nsub) {
+      nsub.textContent = pushActive()
+        ? 'إشعار وقت دخول كل صلاة، بيوصل والتطبيق مقفول.'
+        : 'إشعار من المتصفح وقت دخول كل صلاة، والموقع مفتوح.';
+    }
     var sub = $('#dhikr-sub');
     if (sub) {
       sub.textContent = pushActive()
