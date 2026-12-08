@@ -2017,3 +2017,21 @@ main::-webkit-scrollbar{display:none}
 @media (prefers-reduced-motion:reduce){
   #tstar-g{transition:none}
 }
+
+/* العدّاد في وضع الخرزات والنجمة: الزرار نفسه مفيش له دايرة، عشان الشكل يبان */
+.tasbih-stage[data-mode="beads"] .tasbih-btn,
+.tasbih-stage[data-mode="star"] .tasbih-btn{
+  width:54%;
+  border:0;
+  background:none;
+  box-shadow:none;
+}
+.tasbih-stage[data-mode="beads"] .tasbih-btn:active,
+.tasbih-stage[data-mode="star"] .tasbih-btn:active{box-shadow:none}
+.tasbih-stage[data-mode="beads"] .tasbih-count,
+.tasbih-stage[data-mode="star"] .tasbih-count{
+  font-size:clamp(2.2rem,11vw,2.9rem);
+  color:var(--ink);
+}
+.tasbih-stage[data-mode="beads"] .tasbih-target,
+.tasbih-stage[data-mode="star"] .tasbih-target{font-size:.7rem}
