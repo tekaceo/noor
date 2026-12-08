@@ -37,7 +37,7 @@
   if(t==='cream'||t==='rose') r.className+=' is-light';
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=37">
+<link rel="stylesheet" href="styles.css?v=38">
 </head>
 <body>
 
@@ -61,7 +61,7 @@
   if(!el) return;
   var t0=Date.now();
   var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var hold=rm?520:1000, out=rm?200:400;
+  var hold=rm?520:2400, out=rm?200:500;
   setTimeout(function(){
     el.classList.add('is-out');
     setTimeout(function(){ el.style.display='none'; el.setAttribute('data-hidden-ms',String(Date.now()-t0)); }, out+40);

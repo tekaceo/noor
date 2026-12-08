@@ -1849,7 +1849,7 @@ main::-webkit-scrollbar{display:none}
   display:block;
   height:100%;width:0;
   background:linear-gradient(90deg,transparent,var(--gold));
-  animation:splashBar .92s var(--ease) forwards;
+  animation:splashBar 2.2s var(--ease) forwards;
 }
 @keyframes splashRing{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
 @keyframes splashMark{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
