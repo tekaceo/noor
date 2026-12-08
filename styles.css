@@ -792,6 +792,8 @@ main{position:relative;z-index:1}
   font-size:1.45rem;
   color:var(--gold-bright);
   font-variant-numeric:tabular-nums;
+  direction:ltr;
+  unicode-bidi:isolate;
   min-width:72px;
 }
 .salah-list{
