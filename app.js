@@ -786,27 +786,33 @@
   function paintResults(hits, chHits, words, rawQ) {
     var box = $('#adhkar-results');
     box.innerHTML = '';
-    var chMap = {};
-    (S_DATA ? S_DATA.chapters : []).forEach(function (c) { chMap[c[0]] = c[1]; });
     var q = rawQ.trim();
+    var total = hits.length + chHits.length;
 
     var head = document.createElement('p');
     head.className = 'sr-count';
-    head.textContent = hits.length ? (hits.length + ' نتيجة · «' + q + '»') : ('مفيش نتائج لـ «' + q + '»');
+    head.textContent = total ? (total + ' نتيجة · «' + q + '»') : ('مفيش نتائج لـ «' + q + '»');
     box.appendChild(head);
 
-    if (chHits.length) {
-      var row = document.createElement('div');
-      row.className = 'sr-ch-row';
-      chHits.slice(0, 6).forEach(function (c) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = c[1];
-        b.addEventListener('click', function () { openChapterByKey(c[0]); });
-        row.appendChild(b);
-      });
-      box.appendChild(row);
-    }
+    var list = document.createElement('div');
+    list.className = 'sr-list';
+
+    /* الأقسام اللي اسمها فيه البحث بتظهر الأول */
+    chHits.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sr-item sr-chapter';
+      var k = document.createElement('span');
+      k.className = 'sr-k';
+      k.textContent = 'قسم';
+      var t = document.createElement('span');
+      t.className = 'sr-t sr-title';
+      t.textContent = c[1];
+      b.appendChild(k);
+      b.appendChild(t);
+      b.addEventListener('click', function () { openChapterByKey(c[0]); });
+      list.appendChild(b);
+    });
 
     var re = new RegExp(words.map(loosePattern).join('|'), 'g');
     var firstRe = new RegExp('(' + words.map(loosePattern).join('|') + ')');
@@ -817,7 +823,7 @@
       b.className = 'sr-item';
       var k = document.createElement('span');
       k.className = 'sr-k';
-      k.textContent = chMap[it.s] || 'قسم';
+      k.textContent = it.chTitle || 'قسم';
       var t = document.createElement('span');
       t.className = 'sr-t';
       var text = it.t;
@@ -830,14 +836,29 @@
       b.appendChild(k);
       b.appendChild(t);
       b.addEventListener('click', function () { openChapterByKey(it.s, it.i); });
-      box.appendChild(b);
+      list.appendChild(b);
     });
+
+    box.appendChild(list);
 
     if (hits.length > 60) {
       var more = document.createElement('p');
       more.className = 'sr-count';
       more.textContent = 'فيه ' + (hits.length - 60) + ' نتيجة تانية — كمّل كتابة عشان توصلها.';
       box.appendChild(more);
+    }
+
+    if (chHits.length) {
+      var row = document.createElement('div');
+      row.className = 'sr-ch-row';
+      chHits.slice(0, 8).forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = c[1];
+        b.addEventListener('click', function () { openChapterByKey(c[0]); });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
     }
   }
 
@@ -872,7 +893,14 @@
         }
         if (ok) hits.push(it);
       }
-      var chHits = D.chapters.filter(function (c) { return normAr(c[1]).indexOf(q) !== -1; });
+      var chHits = D.chapters.filter(function (c) {
+        var t = normAr(c[1]);
+        for (var w = 0; w < words.length; w++) { if (t.indexOf(words[w]) === -1) return false; }
+        return true;
+      });
+      var chName = {};
+      D.chapters.forEach(function (c) { chName[c[0]] = c[1]; });
+      hits.forEach(function (it) { it.chTitle = chName[it.s] || 'قسم'; });
       paintResults(hits, chHits, words, raw);
     }).catch(function () {
       if (seq !== sSeq) return;

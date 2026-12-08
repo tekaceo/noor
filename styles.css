@@ -1877,3 +1877,17 @@ main::-webkit-scrollbar{display:none}
 [data-font="amiri"] .cd-lbl,[data-font="naskh"] .cd-lbl{
   font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
+
+.sr-list{display:flex;flex-direction:column;gap:8px}
+.sr-item.sr-chapter{
+  background:rgba(var(--accent-rgb),.06);
+  border-color:rgba(var(--accent-rgb),.3);
+}
+.sr-item.sr-chapter:hover{background:rgba(var(--accent-rgb),.1)}
+.sr-item.sr-chapter .sr-title{
+  font-family:var(--display);
+  font-size:1.02rem;
+  line-height:1.75;
+  color:var(--ink);
+}
+.sr-ch-row{margin-top:6px}
