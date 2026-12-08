@@ -1265,11 +1265,9 @@
     return key === 'prayer' ? !!store.get(NOTIFY_KEY, false) : dhikrOn;
   }
   function prefEvery() {
-    if (pushActive()) {
-      var e = parseFloat(pushState().every);
-      if (e >= 0.5) return e;
-    }
-    return dhikrEvery;
+    if (dhikrEvery >= 0.5) return dhikrEvery;
+    var e = parseFloat(pushState().every);
+    return e >= 0.5 ? e : 15;
   }
   function everyLabel(n) {
     var map = { 0.5: '٣٠ ثانية', 1: 'دقيقة', 2: 'دقيقتين', 3: '٣ دقائق', 5: '٥ دقائق', 10: '١٠ دقائق', 15: 'ربع ساعة' };
@@ -1326,7 +1324,10 @@
     var op = granted ? p.updatePrefs(prefs) : p.enable(prefs);
     op.then(function () {
       store.set(NOTIFY_KEY, !!prefs.prayer);
-      if (prefs.adhkarEveryMinutes) store.set('noor.dhikrEvery', prefs.adhkarEveryMinutes);
+      if (prefs.adhkarEveryMinutes) {
+        dhikrEvery = parseFloat(prefs.adhkarEveryMinutes);
+        store.set('noor.dhikrEvery', dhikrEvery);
+      }
       renderNotify();
       scheduleDhikr();
     }).catch(function (err) {
@@ -1583,17 +1584,17 @@
     if (isNaN(v) || v < 0) v = 0;
     var on = v > 0;
     if (on) { dhikrEvery = v; store.set('noor.dhikrEvery', dhikrEvery); }
-    if (pushUsable()) {
-      applyPrefs({ prayer: pushState().prayer, adhkar: on, adhkarEveryMinutes: dhikrEvery });
-      return;
-    }
     dhikrOn = on;
     store.set('noor.dhikrOn', dhikrOn);
-    renderNotify();
     if (!dhikrOn) {
       clearTimeout(dhikrHide);
       $('#dhikr-toast').classList.remove('is-on');
     }
+    /* الإشعارات من السيرفر بتتزامن لو الاشتراك شغال، والمؤقّت المحلي بيمشي على نفس الفترة */
+    if (pushUsable()) {
+      applyPrefs({ prayer: pushState().prayer, adhkar: on, adhkarEveryMinutes: dhikrEvery }).catch(function () {});
+    }
+    renderNotify();
     scheduleDhikr();
   });
 
