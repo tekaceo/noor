@@ -750,25 +750,88 @@
     return !!store.get(NOTIFY_KEY, false) && notifySupported() && Notification.permission === 'granted';
   }
 
+  /* ---------- Web Push (إشعار من السيرفر، بيوصل والتطبيق مقفول) ---------- */
+  function pushApi() { return typeof window.NoorPush !== 'undefined' ? window.NoorPush : null; }
+  function pushUsable() {
+    var p = pushApi();
+    if (!p || !p.supported()) return false;
+    if (p.isIOS() && !p.isStandalone()) return false;
+    return true;
+  }
+  function pushState() {
+    var p = pushApi();
+    var s = (p && p.state()) || {};
+    var pr = s.prefs || {};
+    return { subscribed: !!s.endpoint, prayer: pr.prayer !== false, adhkar: pr.adhkar !== false };
+  }
+  function pushActive() {
+    return pushUsable() && pushState().subscribed && notifySupported() && Notification.permission === 'granted';
+  }
+  /* المفتاح بيعرض حالة السيرفر لو متاح، وإلا الحالة المحلية */
+  function prefOn(key) {
+    if (pushActive()) return pushState()[key];
+    return key === 'prayer' ? !!store.get(NOTIFY_KEY, false) : dhikrOn;
+  }
+
+  function notifyNote() {
+    var p = pushApi();
+    if (pushActive()) {
+      var st = pushState();
+      if (st.prayer && st.adhkar) return 'الإشعارات شغالة من السيرفر — بتوصل حتى والتطبيق مقفول.';
+      if (!st.prayer && !st.adhkar) return 'مفيش إشعارات متبعتة دلوقتي — الاتنين مقفولين.';
+      return st.prayer ? 'تنبيه الصلاة بس هو اللي بيوصل.' : 'ذكر ربع الساعة بس هو اللي بيوصل.';
+    }
+    if (p && p.isIOS() && !p.isStandalone()) {
+      return 'على الآيفون الإشعار مش هيوصل غير لما تضيف نور على الشاشة الرئيسية، وتفتحه من الأيقونة، وتدوس على المفتاح.';
+    }
+    if (!notifySupported()) return 'المتصفح ده مش بيدعم الإشعارات. سطر «فات معاد صلاة» في الرئيسية شغال عادي.';
+    if (Notification.permission === 'denied') return 'الإشعارات مقفولة للموقع من إعدادات المتصفح. افتح إعدادات الموقع واسمح بالإشعارات، وبعدين ارجع فعّلها من هنا.';
+    if (pushUsable()) return 'دوس على أي مفتاح فوق عشان تسمح بالإشعارات — بعدها بتوصل من السيرفر حتى والتطبيق مقفول.';
+    return 'الإشعارات بتتبعت بس والموقع مفتوح — المتصفحات مش بتسمح لموقع ثابت يبعت إشعار وهو مقفول.';
+  }
+
   function renderNotify() {
     var sw = $('#notify-toggle');
-    if (!sw) return;
-    var on = notifyOn();
-    sw.classList.toggle('is-on', on);
-    sw.setAttribute('aria-checked', on ? 'true' : 'false');
-    var note = $('#notify-note');
-    if (!note) return;
-    if (!notifySupported()) { note.textContent = 'المتصفح ده مش بيدعم الإشعارات.'; sw.disabled = true; return; }
-    if (Notification.permission === 'denied') {
-      note.textContent = 'الإشعارات مقفولة للموقع من إعدادات المتصفح. افتح إعدادات الموقع واسمح بالإشعارات، وبعدين ارجع فعّلها من هنا.';
-      return;
+    if (sw) {
+      var on = prefOn('prayer');
+      sw.classList.toggle('is-on', on);
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
+      sw.disabled = !notifySupported() && !pushUsable();
     }
-    note.textContent = on
-      ? 'شغال. الإشعار بيوصل والموقع مفتوح. لو قفلت التاب أو المتصفح مش هيوصل حاجة. على الآيفون لازم تكون مضيف التطبيق على الشاشة الرئيسية (iOS 16.4 أو أحدث).'
-      : 'الإشعارات بتتبعت بس والموقع مفتوح في تاب — المتصفحات مش بتسمح لموقع ثابت يبعت إشعار وهو مقفول.';
+    var note = $('#notify-note');
+    if (note) note.textContent = notifyNote();
+    var sub = $('#dhikr-sub');
+    if (sub) {
+      sub.textContent = pushActive()
+        ? 'إشعار على الموبايل كل ربع ساعة، بيوصل والتطبيق مقفول.'
+        : 'ذكر قصير يظهر على الشاشة كل ربع ساعة، ويختفي لوحده.';
+    }
+    renderDhikrSwitch();
+  }
+
+  /* تفعيل/تغيير التفضيلات على السيرفر — لازم يتنادى من ضغطة مستخدم عشان إذن الإشعارات */
+  function applyPrefs(prefs) {
+    var p = pushApi();
+    if (!p) return;
+    var granted = notifySupported() && Notification.permission === 'granted';
+    var op = granted ? p.updatePrefs(prefs) : p.enable(prefs);
+    op.then(function () {
+      store.set(NOTIFY_KEY, !!prefs.prayer);
+      renderNotify();
+    }).catch(function (err) {
+      var note = $('#notify-note');
+      if (!note) return;
+      var msg = String((err && err.message) || err);
+      note.textContent = msg === 'ios-not-standalone'
+        ? 'لازم تفتح نور من الأيقونة على الشاشة الرئيسية الأول، وبعدين تدوس على المفتاح.'
+        : msg === 'denied'
+          ? 'الإشعارات مرفوضة من المتصفح. فعّلها من إعدادات الموقع وبعدين ارجع هنا.'
+          : 'مش عارف أفعّل الإشعارات: ' + msg;
+    });
   }
 
   function askNotify() {
+    if (pushUsable()) { applyPrefs({ prayer: !prefOn('prayer'), adhkar: pushState().adhkar }); return; }
     if (!notifySupported()) return;
     if (notifyOn()) { store.set(NOTIFY_KEY, false); renderNotify(); return; }
     var done = function (perm) {
@@ -787,6 +850,7 @@
   }
 
   function checkPrayerNotify() {
+    if (pushActive()) return;   /* السيرفر هو اللي بيبعت */
     if (!notifyOn() || !prayer.today) return;
     var now = new Date();
     var hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
@@ -854,8 +918,9 @@
   function renderDhikrSwitch() {
     var sw = $('#dhikr-toggle');
     if (!sw) return;
-    sw.classList.toggle('is-on', dhikrOn);
-    sw.setAttribute('aria-checked', dhikrOn ? 'true' : 'false');
+    var on = prefOn('adhkar');
+    sw.classList.toggle('is-on', on);
+    sw.setAttribute('aria-checked', on ? 'true' : 'false');
   }
 
   /* ============================================================
@@ -945,6 +1010,7 @@
   renderDhikrSwitch();
   renderFasting();
   renderNotify();
+  if (pushApi()) pushApi().init();
   renderPills();
   renderTasbih();
   renderSalah();
@@ -973,6 +1039,10 @@
   $('#notify-toggle').addEventListener('click', askNotify);
 
   $('#dhikr-toggle').addEventListener('click', function () {
+    if (pushUsable()) {
+      applyPrefs({ prayer: pushState().prayer, adhkar: !prefOn('adhkar') });
+      return;
+    }
     dhikrOn = !dhikrOn;
     store.set('noor.dhikrOn', dhikrOn);
     renderDhikrSwitch();
@@ -988,7 +1058,7 @@
   });
 
   document.addEventListener('noor:dhikr', function () { showDhikr(true); });
-  setInterval(showDhikr, 15 * 60 * 1000);
+  setInterval(function () { if (pushActive()) return; showDhikr(); }, 15 * 60 * 1000);
 
   var startView = (location.hash || '#home').replace('#', '');
   setView(VIEWS.indexOf(startView) !== -1 ? startView : 'home');

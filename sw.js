@@ -1,12 +1,13 @@
 /* نور — service worker
    النهج: التنقّل network-first (عشان أي نسخة جديدة تظهر فورًا)، الأصول cache-first
    مع تحديث في الخلفية، ونداء مواقيت الصلاة network-first مع الرجوع لآخر رد محفوظ. */
-var CACHE = 'noor-runtime-v2';
+var CACHE = 'noor-runtime-v3';
 var SHELL = [
   './',
   'index.html',
   'manifest.json',
   'manifest-light.json',
+  'push.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
@@ -84,15 +85,32 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
-/* ضغط على إشعار الصلاة: رجّع تاب الموقع للواجهة */
-self.addEventListener('notificationclick', function (e) {
-  e.notification.close();
-  e.waitUntil(
+/* إشعار جاي من السيرفر والتطبيق مقفول */
+self.addEventListener('push', function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
+  event.waitUntil(self.registration.showNotification(data.title || 'نور', {
+    body: data.body || '',
+    tag: data.tag || 'noor',
+    icon: 'icons/icon-192.png',
+    badge: 'icons/icon-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    renotify: false,
+    data: { url: data.url || self.registration.scope }
+  }));
+});
+
+/* ضغط على الإشعار: رجّع التطبيق للواجهة أو افتحه */
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || self.registration.scope;
+  event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
       for (var i = 0; i < list.length; i++) {
         if (list[i].url.indexOf(self.registration.scope) === 0 && 'focus' in list[i]) return list[i].focus();
       }
-      if (self.clients.openWindow) return self.clients.openWindow(self.registration.scope);
+      if (self.clients.openWindow) return self.clients.openWindow(target);
     })
   );
 });

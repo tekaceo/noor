@@ -27,7 +27,7 @@
   document.documentElement.setAttribute('data-theme',t);
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body>
 
@@ -318,7 +318,7 @@
     <div class="set-row">
       <div class="set-copy">
         <p class="set-name">ذكر كل ربع ساعة</p>
-        <p class="set-sub">ذكر قصير يظهر على الشاشة كل ١٥ دقيقة، ويختفي لوحده.</p>
+        <p class="set-sub" id="dhikr-sub">ذكر قصير يظهر على الشاشة كل ١٥ دقيقة، ويختفي لوحده.</p>
       </div>
       <button class="switch" id="dhikr-toggle" type="button" role="switch" aria-checked="true" aria-label="ذكر كل ربع ساعة">
         <span class="switch-knob"></span>
@@ -336,6 +336,7 @@
   </div>
 </div>
 
-<script src="app.js?v=26"></script>
+<script src="push.js?v=1"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>
