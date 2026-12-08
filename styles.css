@@ -1863,3 +1863,17 @@ main::-webkit-scrollbar{display:none}
   .splash-aura,.splash-ring,.splash-mark,.splash-name,.splash-rule,.splash-sub{animation:none}
   .splash-bar span{animation:none;width:100%}
 }
+
+/* الأرقام والمراجع تفضل بخط الواجهة حتى لو الخط المختار Amiri أو Naskh
+   (خطوط النسخ بتكسر ترتيب الأرقام والشرطة المائلة في المراجع) */
+[data-font="amiri"] .hero-time,[data-font="naskh"] .hero-time,
+[data-font="amiri"] .p-time,[data-font="naskh"] .p-time,
+[data-font="amiri"] .dh-ref,[data-font="naskh"] .dh-ref,
+[data-font="amiri"] .dh-badge,[data-font="naskh"] .dh-badge,
+[data-font="amiri"] .progress-txt,[data-font="naskh"] .progress-txt,
+[data-font="amiri"] .quick-v,[data-font="naskh"] .quick-v,
+[data-font="amiri"] .cd-num,[data-font="naskh"] .cd-num,
+[data-font="amiri"] .sr-count,[data-font="naskh"] .sr-count,
+[data-font="amiri"] .cd-lbl,[data-font="naskh"] .cd-lbl{
+  font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
