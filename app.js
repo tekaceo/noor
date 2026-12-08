@@ -334,12 +334,9 @@
     $('#adhkar-progress-txt').textContent = done + ' / ' + list.length;
     var q = $('#quick-adhkar');
     if (q) {
-      var other = ADH.period === 'morning' ? 'evening' : 'morning';
-      var olist = ADH.data[other] || [];
-      var odone = olist.filter(function (_, i) { return adhDone(other, i); }).length;
-      q.textContent = odone + '/' + olist.length;
+      q.textContent = done + '/' + list.length;
       var lbl = document.querySelector('.quick-card[href="#adhkar"] .quick-k');
-      if (lbl) lbl.textContent = other === 'morning' ? 'أذكار الصباح' : 'أذكار المساء';
+      if (lbl) lbl.textContent = ADH.period === 'morning' ? 'أذكار الصباح' : 'أذكار المساء';
     }
   }
 
