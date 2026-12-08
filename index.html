@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نور — سبحة وأذكار ورمضان</title>
+<meta name="description" content="نور: سبحة رقمية، أذكار الصباح والمساء، ومواقيت الصلاة وعدّاد لرمضان.">
+<meta name="theme-color" content="#07090C">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090C11'/%3E%3Cpath d='M32 10l4.6 9.9L47 22l-7.6 7.6L41 40l-9-5-9 5 1.6-10.4L17 22l10.4-2.1z' fill='%23D8B678' opacity='.9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="aura" aria-hidden="true"></div>
+<div class="pattern" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="نور — الرئيسية">
+    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M20 3.5l4.9 10.6 11.6 1.3-8.6 8 2.5 11.4L20 29.4l-10.4 5.4 2.5-11.4-8.6-8 11.6-1.3z"/>
+      <circle cx="20" cy="19" r="3.1"/>
+    </svg>
+    <span class="brand-name">نور</span>
+  </a>
+  <nav class="nav" aria-label="أقسام الموقع">
+    <button class="nav-link is-active" data-view="home" type="button">الآن</button>
+    <button class="nav-link" data-view="tasbih" type="button">السبحة</button>
+    <button class="nav-link" data-view="adhkar" type="button">الأذكار</button>
+    <button class="nav-link" data-view="ramadan" type="button">رمضان</button>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============ HOME / PRAYER ============ -->
+  <section class="view is-active" id="view-home" aria-labelledby="home-title">
+    <div class="wrap">
+      <p class="eyebrow" id="hijri-date">—</p>
+
+      <h1 class="hero-title" id="home-title">
+        <span class="hero-next" id="next-name">—</span>
+        <span class="hero-time" id="next-time">—</span>
+      </h1>
+      <p class="hero-sub">
+        <span id="next-countdown">جارٍ حساب الوقت…</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span id="place-label">الجيزة، مصر</span>
+      </p>
+
+      <div class="card prayer-card">
+        <div class="card-head">
+          <h2>مواقيت اليوم</h2>
+          <button class="ghost-btn" id="locate-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/><circle cx="12" cy="12" r="4.2"/></svg>
+            موقعي
+          </button>
+        </div>
+        <ul class="prayer-grid" id="prayer-grid" aria-live="polite"></ul>
+        <p class="fine" id="prayer-note">المواقيت حسب هيئة المساحة المصرية عبر Aladhan API.</p>
+      </div>
+
+      <div class="quick">
+        <a class="quick-card" href="#tasbih">
+          <span class="quick-k">سبحة</span>
+          <span class="quick-v" id="quick-tasbih">٠</span>
+          <span class="quick-s">اضغط للتسبيح</span>
+        </a>
+        <a class="quick-card" href="#adhkar">
+          <span class="quick-k">أذكار المساء</span>
+          <span class="quick-v" id="quick-adhkar">٠</span>
+          <span class="quick-s">من الأذكار اليومية</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TASBIH ============ -->
+  <section class="view" id="view-tasbih" aria-labelledby="tasbih-title" hidden>
+    <div class="wrap wrap-narrow">
+      <p class="eyebrow">ذكرٌ يُثقل الميزان</p>
+      <h1 class="view-title" id="tasbih-title">السبحة</h1>
+
+      <div class="dhikr-pills" id="dhikr-pills" role="tablist" aria-label="اختر الذكر"></div>
+
+      <div class="tasbih-stage">
+        <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+          <circle class="ring-track" cx="120" cy="120" r="112"/>
+          <circle class="ring-fill" id="ring-fill" cx="120" cy="120" r="112"/>
+        </svg>
+        <button class="tasbih-btn" id="tasbih-btn" type="button" aria-label="عدّ التسبيح">
+          <span class="tasbih-count" id="tasbih-count">0</span>
+          <span class="tasbih-target" id="tasbih-target">من ٣٣</span>
+        </button>
+      </div>
+
+      <p class="tasbih-hint" id="tasbih-hint">اضغط الدائرة للعدّ</p>
+
+      <div class="tasbih-actions">
+        <button class="ghost-btn" id="undo-btn" type="button">تصحيح</button>
+        <button class="solid-btn" id="reset-btn" type="button">تصفير</button>
+      </div>
+
+      <div class="rounds" id="rounds-box" hidden>
+        <span class="rounds-num" id="rounds-num">0</span>
+        <span class="rounds-lbl">دورة مكتملة</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ADHKAR ============ -->
+  <section class="view" id="view-adhkar" aria-labelledby="adhkar-title" hidden>
+    <div class="wrap">
+      <p class="eyebrow">حصن المسلم</p>
+      <h1 class="view-title" id="adhkar-title">الأذكار</h1>
+
+      <div class="segment" role="tablist" aria-label="وقت الأذكار">
+        <button class="seg is-active" data-period="morning" type="button" role="tab" aria-selected="true">أذكار الصباح</button>
+        <button class="seg" data-period="evening" type="button" role="tab" aria-selected="false">أذكار المساء</button>
+        <span class="seg-thumb" aria-hidden="true"></span>
+      </div>
+
+      <div class="progress-row">
+        <div class="progress" aria-hidden="true"><span id="adhkar-progress-bar"></span></div>
+        <span class="progress-txt" id="adhkar-progress-txt">٠ / ٠</span>
+      </div>
+
+      <p class="adhkar-lead" id="adhkar-lead">اضغط على الذكر بعد كل مرة تقولها.</p>
+
+      <div class="adhkar-list" id="adhkar-list"></div>
+
+      <p class="fine center">
+        النصوص من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني،
+        والمراجع الحديثية مذكورة مع كل ذكر.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ RAMADAN ============ -->
+  <section class="view" id="view-ramadan" aria-labelledby="ramadan-title" hidden>
+    <div class="wrap wrap-narrow">
+      <p class="eyebrow">رمضان ١٤٤٨</p>
+      <h1 class="view-title" id="ramadan-title">على الأبواب</h1>
+
+      <div class="countdown" id="countdown" aria-live="polite">
+        <div class="cd-cell"><span class="cd-num" id="cd-days">—</span><span class="cd-lbl">يوم</span></div>
+        <div class="cd-cell"><span class="cd-num" id="cd-hours">—</span><span class="cd-lbl">ساعة</span></div>
+        <div class="cd-cell"><span class="cd-num" id="cd-mins">—</span><span class="cd-lbl">دقيقة</span></div>
+        <div class="cd-cell"><span class="cd-num" id="cd-secs">—</span><span class="cd-lbl">ثانية</span></div>
+      </div>
+
+      <p class="fine center" id="ramadan-note">تقديريًا يوم ٨ فبراير ٢٠٢٧، وقد يختلف يومًا واحدًا حسب رؤية الهلال.</p>
+
+      <div class="dua">
+        <svg class="dua-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l4.4 9.6L34 15l-7.4 7.2L28.6 33 20 28.2 11.4 33l2-10.8L6 15l9.6-1.4z"/></svg>
+        <p class="dua-text">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</p>
+        <p class="dua-ref">رواه الترمذي (٣٥١٣) وقال: حسن صحيح</p>
+      </div>
+
+      <div class="card ramadan-card">
+        <h2>من فضل الشهر</h2>
+        <p class="hadith">مَن صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا، غُفِرَ لَهُ مَا تَقَدَّمَ مِن ذَنبِهِ.</p>
+        <p class="fine">متفق عليه — البخاري ومسلم</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="تنقّل">
+  <button class="tab is-active" data-view="home" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.6v-6h-4.8v6H5a1 1 0 0 1-1-1z"/></svg>
+    <span>الآن</span>
+  </button>
+  <button class="tab" data-view="tasbih" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.4"/></svg>
+    <span>السبحة</span>
+  </button>
+  <button class="tab" data-view="adhkar" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v13H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>
+    <span>الأذكار</span>
+  </button>
+  <button class="tab" data-view="ramadan" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 4.4a8 8 0 1 0 4 13.2 6.6 6.6 0 0 1-4-13.2z"/></svg>
+    <span>رمضان</span>
+  </button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
