@@ -31,7 +31,7 @@
   /* ============================================================
      ROUTER
      ============================================================ */
-  var VIEWS = ['home', 'salah', 'tasbih', 'adhkar', 'ramadan'];
+  var VIEWS = ['home', 'salah', 'fasting', 'tasbih', 'adhkar', 'ramadan'];
   var current = 'home';
 
   function setView(name, opts) {
@@ -170,6 +170,7 @@
       renderGrid(today);
       renderHijri(hijri);
       renderSalah();
+      renderFasting();
       tick();
     }
 
@@ -438,7 +439,7 @@
   });
   $('#view-adhkar .progress-row').appendChild(resetAdhBtn);
 
-  fetch('adhkar.json?v=11', { cache: 'force-cache' })
+  fetch('adhkar.json?v=12', { cache: 'force-cache' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       ADH.data = j;
@@ -565,20 +566,224 @@
   }
 
   /* ============================================================
+     FASTING  (Umm al-Qura via Intl, no network)
+     ============================================================ */
+  var WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var HIJRI = null, HIJRI_NAME = null;
+  try {
+    HIJRI = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' });
+    HIJRI_NAME = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { month: 'long' });
+  } catch (e) { HIJRI = null; }
+
+  function hijriOf(d) {
+    if (!HIJRI) return null;
+    try {
+      var parts = HIJRI.formatToParts(d), out = {};
+      parts.forEach(function (p) { if (p.type !== 'literal') out[p.type] = p.value; });
+      return { day: parseInt(out.day, 10), month: parseInt(out.month, 10), year: parseInt(out.year, 10) };
+    } catch (e) { return null; }
+  }
+
+  function hijriMonthName(d) {
+    if (!HIJRI_NAME) return '';
+    try { return HIJRI_NAME.format(d); } catch (e) { return ''; }
+  }
+
+  function addDays(base, n) {
+    var x = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+
+  function shortDate(d) {
+    try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }).format(d); }
+    catch (e) { return pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
+  }
+
+  function fastReasons(d) {
+    var h = hijriOf(d);
+    var wd = d.getDay();
+    var list = [];
+    if (h && h.month === 9) list.push('رمضان');
+    if (wd === 1) list.push('الاثنين');
+    if (wd === 4) list.push('الخميس');
+    if (h && h.day >= 13 && h.day <= 15) list.push('الأيام البيض');
+    return list;
+  }
+
+  var fastState = store.get('noor.fast', null);
+  if (!fastState || fastState.date !== todayKey()) fastState = { date: todayKey(), done: false };
+
+  function nextFastingDays() {
+    var today = new Date();
+    var out = [];
+    for (var i = 1; i <= 7; i++) {
+      var d = addDays(today, i);
+      if (d.getDay() === 1) { out.push({ title: 'الاثنين', sub: shortDate(d), days: i, when: d }); break; }
+    }
+    for (var j = 1; j <= 7; j++) {
+      var d2 = addDays(today, j);
+      if (d2.getDay() === 4) { out.push({ title: 'الخميس', sub: shortDate(d2), days: j, when: d2 }); break; }
+    }
+    for (var k = 0; k <= 40; k++) {
+      var d3 = addDays(today, k), h3 = hijriOf(d3);
+      if (h3 && h3.day === 13) {
+        out.push({ title: 'الأيام البيض', sub: '13–15 ' + hijriMonthName(d3), days: k, when: d3 });
+        break;
+      }
+    }
+    for (var m = 0; m <= 420; m++) {
+      var d4 = addDays(today, m), h4 = hijriOf(d4);
+      if (h4 && h4.month === 9 && h4.day === 1) { out.push({ title: 'رمضان', sub: shortDate(d4), days: m, when: d4 }); break; }
+    }
+    return out.sort(function (x, y) { return x.days - y.days; });
+  }
+
+  function inDays(n) { return n === 0 ? 'النهاردة' : (n === 1 ? 'بكرة' : 'بعد ' + n + ' يوم'); }
+
+  function renderFasting() {
+    var today = new Date();
+    var h = hijriOf(today);
+    var dateEl = $('#fast-date');
+    if (!dateEl) return;
+    dateEl.textContent = WEEKDAYS[today.getDay()] + (h ? ' · ' + h.day + ' ' + hijriMonthName(today) + ' ' + h.year : '');
+
+    var reasons = fastReasons(today);
+    var badge = $('#fast-badge');
+    badge.textContent = reasons.length ? 'يوم صيام · ' + reasons.join(' · ') : 'مش من أيام الصيام المستحبة';
+
+    var win = $('#fast-window');
+    if (reasons.length && prayer.today && prayer.today.Fajr && prayer.today.Maghrib) {
+      win.hidden = false;
+      win.textContent = 'من الفجر ' + prayer.today.Fajr.slice(0, 5) + ' للمغرب ' + prayer.today.Maghrib.slice(0, 5);
+    } else {
+      win.hidden = true;
+    }
+
+    var btn = $('#fast-toggle');
+    btn.classList.toggle('is-on', !!fastState.done);
+    btn.setAttribute('aria-pressed', fastState.done ? 'true' : 'false');
+    $('#fast-toggle-txt').textContent = fastState.done ? 'صمت النهاردة' : 'سجّل صيام النهاردة';
+
+    var list = $('#fast-list');
+    list.innerHTML = '';
+    nextFastingDays().forEach(function (item) {
+      var li = document.createElement('li');
+      li.className = 'fast-row' + (item.days <= 2 ? ' is-soon' : '');
+      li.innerHTML = '<span class="f-name">' + item.title + '<span class="f-sub">' + item.sub + '</span></span>' +
+        '<span class="f-in">' + inDays(item.days) + '</span>';
+      list.appendChild(li);
+    });
+  }
+
+  /* ============================================================
+     PRAYER NOTIFICATIONS
+     ============================================================ */
+  var NOTIFY_KEY = 'noor.notify';
+
+  function notifySupported() { return typeof window.Notification !== 'undefined'; }
+  function notifyOn() {
+    return !!store.get(NOTIFY_KEY, false) && notifySupported() && Notification.permission === 'granted';
+  }
+
+  function renderNotify() {
+    var sw = $('#notify-toggle');
+    if (!sw) return;
+    var on = notifyOn();
+    sw.classList.toggle('is-on', on);
+    sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    var note = $('#notify-note');
+    if (!note) return;
+    if (!notifySupported()) { note.textContent = 'المتصفح ده مش بيدعم الإشعارات.'; sw.disabled = true; return; }
+    if (Notification.permission === 'denied') {
+      note.textContent = 'الإشعارات مقفولة للموقع من إعدادات المتصفح. افتح إعدادات الموقع واسمح بالإشعارات، وبعدين ارجع فعّلها من هنا.';
+      return;
+    }
+    note.textContent = on
+      ? 'شغال. الإشعار بيوصل والموقع مفتوح في تاب. لو قفلت التاب أو المتصفح مش هيوصل حاجة.'
+      : 'الإشعارات بتتبعت بس والموقع مفتوح في تاب — المتصفحات مش بتسمح لموقع ثابت يبعت إشعار وهو مقفول.';
+  }
+
+  function askNotify() {
+    if (!notifySupported()) return;
+    if (notifyOn()) { store.set(NOTIFY_KEY, false); renderNotify(); return; }
+    var done = function (perm) {
+      store.set(NOTIFY_KEY, perm === 'granted');
+      renderNotify();
+      if (perm === 'granted') {
+        try { new Notification('نور', { body: 'تم تفعيل تنبيه الصلاة. هيوصلك إشعار وقت دخول كل صلاة والموقع مفتوح.' }); } catch (e) {}
+      }
+    };
+    if (Notification.permission === 'granted') { done('granted'); return; }
+    if (Notification.permission === 'denied') { done('denied'); return; }
+    try {
+      var r = Notification.requestPermission(done);
+      if (r && r.then) r.then(done);
+    } catch (e) {}
+  }
+
+  function checkPrayerNotify() {
+    if (!notifyOn() || !prayer.today) return;
+    var now = new Date();
+    var hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    var key = todayKey();
+    var sent = store.get('noor.notifySent', null);
+    if (!sent || sent.date !== key) sent = { date: key, keys: [] };
+    var fresh = false;
+    SALAH.forEach(function (p) {
+      var t = prayer.today[p[0]];
+      if (!t || t.slice(0, 5) !== hm) return;
+      if (sent.keys.indexOf(p[0]) !== -1) return;
+      sent.keys.push(p[0]);
+      fresh = true;
+      try {
+        var n = new Notification('نور — ' + p[1], { body: 'حان وقت صلاة ' + p[1] + ' · ' + hm, tag: 'noor-' + p[0] });
+        n.onclick = function () { try { window.focus(); } catch (e) {} n.close(); };
+      } catch (e) {}
+    });
+    if (fresh) store.set('noor.notifySent', sent);
+  }
+
+  /* ---- settings sheet ---- */
+  function openSettings(open) {
+    var sheet = $('#settings-sheet');
+    if (!sheet) return;
+    sheet.hidden = !open;
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) renderNotify();
+  }
+
+  /* ============================================================
      BOOT
      ============================================================ */
   initTheme();
+  renderFasting();
+  renderNotify();
   renderPills();
   renderTasbih();
   renderSalah();
   loadPrayer();
   renderRamadan();
-  setInterval(tick, 1000);
+  setInterval(function () { tick(); checkPrayerNotify(); }, 1000);
   setInterval(renderRamadan, 1000);
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) { tick(); renderRamadan(); }
+    if (!document.hidden) { tick(); renderRamadan(); renderFasting(); checkPrayerNotify(); }
   });
+
+  $('#fast-toggle').addEventListener('click', function () {
+    if (fastState.date !== todayKey()) fastState = { date: todayKey(), done: false };
+    fastState.done = !fastState.done;
+    store.set('noor.fast', fastState);
+    buzz(10);
+    renderFasting();
+  });
+
+  $('#settings-btn').addEventListener('click', function () { openSettings(true); });
+  $('#settings-close').addEventListener('click', function () { openSettings(false); });
+  $('#settings-sheet').addEventListener('click', function (e) { if (e.target === this) openSettings(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openSettings(false); });
+  $('#notify-toggle').addEventListener('click', askNotify);
 
   var startView = (location.hash || '#home').replace('#', '');
   setView(VIEWS.indexOf(startView) !== -1 ? startView : 'home');
