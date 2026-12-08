@@ -1,7 +1,7 @@
 /* نور — service worker
    النهج: التنقّل network-first (عشان أي نسخة جديدة تظهر فورًا)، الأصول cache-first
    مع تحديث في الخلفية، ونداء مواقيت الصلاة network-first مع الرجوع لآخر رد محفوظ. */
-var CACHE = 'noor-runtime-v3';
+var CACHE = 'noor-runtime-v4';
 var SHELL = [
   './',
   'index.html',
@@ -85,11 +85,18 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
+/* ============================================================
+   نور — إضافة الـ service worker للـ Web Push
+   الصق الكود ده في آخر ملف sw.js الموجود. بيستبدل بلوك
+   notificationclick القديم (النسخة دي بتغطي الاتنين).
+   ============================================================ */
+
 /* إشعار جاي من السيرفر والتطبيق مقفول */
 self.addEventListener('push', function (event) {
   var data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
-  event.waitUntil(self.registration.showNotification(data.title || 'نور', {
+  var title = data.title || 'نور';
+  var options = {
     body: data.body || '',
     tag: data.tag || 'noor',
     icon: 'icons/icon-192.png',
@@ -97,8 +104,12 @@ self.addEventListener('push', function (event) {
     dir: 'rtl',
     lang: 'ar',
     renotify: false,
-    data: { url: data.url || self.registration.scope }
-  }));
+    silent: false,             /* مش إشعار صامت: يظهر على شاشة القفل ويطلع صوته */
+    requireInteraction: false,
+    timestamp: data.timestamp || Date.now(),
+    data: { url: data.url || self.registration.scope, kind: (data.data && data.data.kind) || 'noor' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 
 /* ضغط على الإشعار: رجّع التطبيق للواجهة أو افتحه */

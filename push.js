@@ -5,9 +5,11 @@
 (function () {
   'use strict';
 
-  var WORKER = 'https://noor-push.tekadev.workers.dev';                 /* مثال: https://noor-push.xxx.workers.dev */
-  var VAPID_PUBLIC = 'BGT2-Tix2Ua_rYLEgKMB9oQBAAvEb3dIiplMwBb1FtHs8HEsaTnYNdC9QMr9udZZSzJvxxvPhEvnBnJhOIYevYk';     /* المفتاح العام (base64url) */
+  var WORKER = 'https://noor-push.tekadev.workers.dev';
+  var VAPID_PUBLIC = 'BGT2-Tix2Ua_rYLEgKMB9oQBAAvEb3dIiplMwBb1FtHs8HEsaTnYNdC9QMr9udZZSzJvxxvPhEvnBnJhOIYevYk';
   var STORE_KEY = 'noor.push';
+  var EVERY_OPTIONS = [1, 5, 6, 7, 10, 15, 30, 60];
+  var DEFAULT_PREFS = { prayer: true, adhkar: true, adhkarEveryMinutes: 15 };
 
   function b64urlToBytes(s) {
     var pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
@@ -16,7 +18,6 @@
     for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
     return out;
   }
-
   function isStandalone() {
     return (window.navigator.standalone === true) ||
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
@@ -34,12 +35,20 @@
   function saveState(o) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) {}
   }
+  function prefs() {
+    var s = state();
+    var p = s.prefs || {};
+    return {
+      prayer: p.prayer !== false,
+      adhkar: p.adhkar !== false,
+      adhkarEveryMinutes: EVERY_OPTIONS.indexOf(p.adhkarEveryMinutes) >= 0 ? p.adhkarEveryMinutes : DEFAULT_PREFS.adhkarEveryMinutes
+    };
+  }
 
   function registerSW() {
     return navigator.serviceWorker.register('sw.js', { scope: './' })
       .then(function () { return navigator.serviceWorker.ready; });
   }
-
   function post(path, body) {
     return fetch(WORKER + path, {
       method: 'POST',
@@ -47,9 +56,21 @@
       body: JSON.stringify(body)
     }).then(function (r) { return r.json(); });
   }
+  function sendSubscription(sub, p) {
+    var json = sub.toJSON();
+    return post('/subscribe', {
+      subscription: { endpoint: json.endpoint, keys: json.keys },
+      prefs: p,
+      tz: 'Africa/Cairo',
+      city: 'Cairo'
+    }).then(function (res) {
+      saveState({ endpoint: json.endpoint, prefs: (res && res.prefs) || p, at: Date.now() });
+      return res;
+    });
+  }
 
   /* ---------- الاشتراك ---------- */
-  function subscribe(prefs) {
+  function subscribe(p) {
     if (!supported()) return Promise.reject(new Error('unsupported'));
     if (isIOS() && !isStandalone()) return Promise.reject(new Error('ios-not-standalone'));
     return registerSW().then(function (reg) {
@@ -60,36 +81,16 @@
           applicationServerKey: b64urlToBytes(VAPID_PUBLIC)
         });
       });
-    }).then(function (sub) {
-      var json = sub.toJSON();
-      return post('/subscribe', {
-        subscription: { endpoint: json.endpoint, keys: json.keys },
-        prefs: prefs || { prayer: true, adhkar: true },
-        tz: 'Africa/Cairo',
-        city: 'Cairo'
-      }).then(function (res) {
-        saveState({ endpoint: json.endpoint, prefs: (res && res.prefs) || prefs || { prayer: true, adhkar: true }, at: Date.now() });
-        return res;
-      });
-    });
+    }).then(function (sub) { return sendSubscription(sub, p || prefs()); });
   }
 
-  /* تحديث التفضيلات من غير ما نعيد الاشتراك */
-  function updatePrefs(prefs) {
+  /* تحديث التفضيلات من غير إعادة اشتراك */
+  function updatePrefs(p) {
     return registerSW().then(function (reg) {
       return reg.pushManager.getSubscription();
     }).then(function (sub) {
-      if (!sub) return subscribe(prefs);
-      var json = sub.toJSON();
-      return post('/subscribe', {
-        subscription: { endpoint: json.endpoint, keys: json.keys },
-        prefs: prefs,
-        tz: 'Africa/Cairo',
-        city: 'Cairo'
-      }).then(function (res) {
-        var s = state(); s.prefs = prefs; s.endpoint = json.endpoint; saveState(s);
-        return res;
-      });
+      if (!sub) return subscribe(p);
+      return sendSubscription(sub, p);
     });
   }
 
@@ -99,56 +100,66 @@
       return reg.pushManager.getSubscription();
     }).then(function (sub) {
       if (!sub) return { ok: true, removed: false };
-      var endpoint = sub.endpoint;
-      return post('/unsubscribe', { endpoint: endpoint })
+      return post('/unsubscribe', { endpoint: sub.endpoint })
         .catch(function () {})
         .then(function () { return sub.unsubscribe(); })
         .then(function () { saveState({}); return { ok: true, removed: true }; });
     });
   }
 
-  /* ---------- زرار الإشعارات ---------- */
   function requestPermission() {
     if (Notification.permission === 'granted') return Promise.resolve('granted');
     if (Notification.permission === 'denied') return Promise.resolve('denied');
     return Promise.resolve(Notification.requestPermission());
   }
 
-  function enable(prefs) {
-    if (isIOS() && !isStandalone()) {
-      return Promise.reject(new Error('ios-not-standalone'));
-    }
+  function enable(p) {
+    if (isIOS() && !isStandalone()) return Promise.reject(new Error('ios-not-standalone'));
     return requestPermission().then(function (perm) {
       if (perm !== 'granted') throw new Error(perm);
-      return subscribe(prefs);
+      return subscribe(p || prefs());
     });
   }
 
-  /* ---------- واجهة بسيطة (لو عايز تعرضها زي ما هي) ---------- */
+  /* ---------- واجهة جاهزة ---------- */
   function render(el) {
     if (!el) return;
-    var s = state();
-    var p = (s.prefs || {});
+    var p = prefs();
+    var opts = EVERY_OPTIONS.map(function (n) {
+      return '<option value="' + n + '"' + (n === p.adhkarEveryMinutes ? ' selected' : '') + '>' +
+        (n === 1 ? 'كل دقيقة' : 'كل ' + n + ' دقايق') + '</option>';
+    }).join('');
+
     el.innerHTML =
       '<div class="push-row"><span>تنبيه الصلاة</span>' +
-      '<button type="button" data-push="prayer" class="push-toggle' + (p.prayer !== false ? ' is-on' : '') + '"></button></div>' +
-      '<div class="push-row"><span>ذكر كل ربع ساعة</span>' +
-      '<button type="button" data-push="adhkar" class="push-toggle' + (p.adhkar !== false ? ' is-on' : '') + '"></button></div>' +
+      '<button type="button" data-push="prayer" class="push-toggle' + (p.prayer ? ' is-on' : '') + '"></button></div>' +
+      '<div class="push-row"><span>الذكر</span>' +
+      '<button type="button" data-push="adhkar" class="push-toggle' + (p.adhkar ? ' is-on' : '') + '"></button></div>' +
+      '<div class="push-row"><span>كل قد إيه</span>' +
+      '<select data-push-every>' + opts + '</select></div>' +
       '<p class="push-note">' + noteText() + '</p>';
+
+    function commit(next) {
+      var go = Notification.permission === 'granted' ? updatePrefs(next) : enable(next);
+      go.then(function () { render(el); }).catch(function (err) { showError(el, err); });
+    }
 
     el.querySelectorAll('[data-push]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var s2 = state();
-        var prefs = Object.assign({ prayer: true, adhkar: true }, s2.prefs || {});
+        var next = prefs();
         var key = btn.getAttribute('data-push');
-        prefs[key] = !prefs[key];
-        if (Notification.permission !== 'granted') {
-          enable(prefs).then(function () { render(el); }).catch(function (err) { showError(el, err); });
-        } else {
-          updatePrefs(prefs).then(function () { render(el); }).catch(function (err) { showError(el, err); });
-        }
+        next[key] = !next[key];
+        commit(next);
       });
     });
+    var sel = el.querySelector('[data-push-every]');
+    if (sel) {
+      sel.addEventListener('change', function () {
+        var next = prefs();
+        next.adhkarEveryMinutes = parseInt(sel.value, 10) || DEFAULT_PREFS.adhkarEveryMinutes;
+        commit(next);
+      });
+    }
   }
 
   function noteText() {
@@ -169,13 +180,11 @@
         : 'مش عارف أفعل الإشعارات: ' + msg;
   }
 
-  /* ---------- تهيئة ---------- */
   function init(el) {
     if (!supported()) return;
-    /* لو مفعّل قبل كده، حدّث الاشتراك على السيرفر (endpoint ممكن يكون اتغير) */
     var s = state();
     if (Notification.permission === 'granted' && s.endpoint) {
-      subscribe(s.prefs || { prayer: true, adhkar: true }).catch(function () {});
+      subscribe(prefs()).catch(function () {});
     }
     if (el) render(el);
   }
@@ -185,6 +194,7 @@
     updatePrefs: updatePrefs,
     unsubscribe: unsubscribe,
     state: state,
+    prefs: prefs,
     init: init,
     render: render,
     supported: supported,
