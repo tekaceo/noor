@@ -273,7 +273,7 @@
   }
 
   var BEAD_N = 33;
-  var BEAD_ROT = -7;
+  var BEAD_ROT = -8;
   var BEAD_CX = 160, BEAD_CY = 166;
   var BEAD_LOOP = [
     { a: [161, 40], c1: [176, 46], c2: [258, 108], b: [262, 200] },
@@ -342,10 +342,11 @@
     return e;
   }
 
-  function makeBead(x, y, i) {
+  function makeBead(x, y, i, scl) {
     var g = svgEl('g', {
       'class': 'tbead',
-      transform: 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')'
+      transform: 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') scale(' +
+                 (scl || 1).toFixed(3) + ')'
     });
     var inner = svgEl('g', { 'class': 'tbead-in' });
 
@@ -405,9 +406,14 @@
       var tg = loopTangent(len);
       var nx = tg[1], ny = -tg[0];
       if ((p[0] - 160) * nx + (p[1] - 166) * ny < 0) { nx = -nx; ny = -ny; }
+
+      /* الخرزات مش على دايرة هندسية: كل حبة لها ميل بسيط وحجم مختلف شوية */
+      var jit = Math.sin(i * 2.399) * 1.4 + Math.sin(i * 0.73 + 1.1) * 0.7;
+      var scl = 1 + Math.sin(i * 1.71 + 0.4) * 0.045;
+      p = [p[0] + nx * jit, p[1] + ny * jit];
       BEADS.st.push({ x: p[0], y: p[1], tx: tg[0], ty: tg[1], nx: nx, ny: ny });
 
-      var bead = makeBead(p[0], p[1], i);
+      var bead = makeBead(p[0], p[1], i, scl);
       bead.style.setProperty('--lx', (nx * 2.6).toFixed(2) + 'px');
       bead.style.setProperty('--ly', (ny * 2.6).toFixed(2) + 'px');
       g.appendChild(bead);
@@ -415,7 +421,7 @@
       if (shadow) {
         shadow.appendChild(svgEl('ellipse', {
           cx: (p[0] + 1.8).toFixed(2), cy: (p[1] + 4.4).toFixed(2),
-          rx: 9.2, ry: 7.2
+          rx: (9.2 * scl).toFixed(2), ry: (7.2 * scl).toFixed(2)
         }));
       }
     }
