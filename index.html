@@ -37,17 +37,21 @@
   if(t==='cream'||t==='rose') r.className+=' is-light';
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=35">
+<link rel="stylesheet" href="styles.css?v=36">
 </head>
 <body>
 
 <div class="splash" id="splash" aria-hidden="true">
-  <span class="splash-glow"></span>
-  <svg class="splash-mark" viewBox="0 0 64 64">
-    <path d="M32 8l5.6 12.1L50 22l-9.2 9.2L42.9 44 32 38l-10.9 6 2.1-12.8L14 22l12.4-1.9z"/>
-    <circle cx="32" cy="27" r="3.1"/>
-  </svg>
+  <span class="splash-aura"></span>
+  <span class="splash-stage">
+    <span class="splash-ring"></span>
+    <svg class="splash-mark" viewBox="0 0 64 64">
+      <path d="M32 8l5.6 12.1L50 22l-9.2 9.2L42.9 44 32 38l-10.9 6 2.1-12.8L14 22l12.4-1.9z"/>
+      <circle cx="32" cy="27" r="3.1"/>
+    </svg>
+  </span>
   <p class="splash-name">نور</p>
+  <span class="splash-rule"></span>
   <p class="splash-sub">سبحة وأذكار ومواقيت</p>
   <span class="splash-bar"><span></span></span>
 </div>
@@ -57,7 +61,7 @@
   if(!el) return;
   var t0=Date.now();
   var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var hold=rm?520:1150, out=rm?200:420;
+  var hold=rm?520:1000, out=rm?200:400;
   setTimeout(function(){
     el.classList.add('is-out');
     setTimeout(function(){ el.style.display='none'; el.setAttribute('data-hidden-ms',String(Date.now()-t0)); }, out+40);
