@@ -49,7 +49,11 @@
       b.classList.toggle('is-active', b.dataset.view === name);
       if (b.classList.contains('nav-link')) b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false');
     });
-    if (!opts || !opts.keepScroll) window.scrollTo(0, 0);
+    if (!opts || !opts.keepScroll) {
+      var scroller = document.getElementById('main');
+      if (scroller) scroller.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }
     if (history.replaceState) history.replaceState(null, '', '#' + name);
   }
 

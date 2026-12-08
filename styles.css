@@ -80,12 +80,16 @@ html{
   -webkit-text-size-adjust:100%;
   scroll-behavior:smooth;
   background:var(--bg);
+  height:100%;
 }
 
 body{
   transition:background .4s var(--ease),color .4s var(--ease);
   margin:0;
-  min-height:100dvh;
+  height:100vh;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
   background:var(--bg);
   color:var(--ink);
   font-family:var(--ui);
@@ -95,8 +99,8 @@ body{
   letter-spacing:0;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
-  overflow-x:hidden;
-  padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  overflow:hidden;
+  overscroll-behavior:none;
 }
 
 /* ambient light */
@@ -125,15 +129,15 @@ body{
 
 /* ---------------- top bar ---------------- */
 .topbar{
-  position:sticky;
-  top:0;
+  position:relative;
   z-index:30;
-  height:var(--topbar-h);
+  flex:0 0 auto;
+  height:calc(var(--topbar-h) + env(safe-area-inset-top));
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:16px;
-  padding:0 20px;
+  padding:env(safe-area-inset-top) 20px 0;
   background:var(--glass);
   backdrop-filter:blur(18px) saturate(140%);
   -webkit-backdrop-filter:blur(18px) saturate(140%);
@@ -188,7 +192,18 @@ body{
 [data-theme="light"] .theme-btn .ico-moon{display:block}
 
 /* ---------------- layout ---------------- */
-main{position:relative;z-index:1}
+main{
+  position:relative;
+  z-index:1;
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  scrollbar-width:none;
+}
+main::-webkit-scrollbar{display:none}
 
 .view{padding:0 0 40px}
 .wrap{
@@ -752,10 +767,9 @@ main{position:relative;z-index:1}
 
 /* ---------------- tabbar (mobile) ---------------- */
 .tabbar{
-  position:fixed;
+  position:relative;
   z-index:40;
-  inset-inline:0;
-  bottom:0;
+  flex:0 0 auto;
   height:calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   padding-bottom:env(safe-area-inset-bottom);
   display:grid;
@@ -792,6 +806,12 @@ main{position:relative;z-index:1}
 .tab.is-active{color:var(--gold-bright)}
 .tab.is-active svg{transform:translateY(-1px)}
 
+/* installed / standalone shell */
+@media (display-mode:standalone){
+  html,body{overscroll-behavior:none}
+  body{height:100dvh}
+}
+
 /* ---------------- motion ---------------- */
 .reveal{
   opacity:0;
@@ -810,7 +830,7 @@ main{position:relative;z-index:1}
 @media (min-width:720px){
   .nav{display:flex}
   .tabbar{display:none}
-  body{padding-bottom:40px}
+  main{padding-bottom:40px}
   .nav-link{
     padding:8px 15px;
     border-radius:999px;
@@ -1006,6 +1026,9 @@ main{position:relative;z-index:1}
   border-bottom:0;
   border-radius:24px 24px 0 0;
   padding:20px 20px calc(22px + env(safe-area-inset-bottom));
+  max-height:calc(100vh - 32px);
+  max-height:calc(100dvh - 32px);
+  overflow-y:auto;
   box-shadow:0 -24px 60px -34px rgba(0,0,0,.6);
   animation:sheetIn .34s var(--ease);
 }
