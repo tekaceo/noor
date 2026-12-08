@@ -1,7 +1,7 @@
 /* نور — service worker
    النهج: التنقّل network-first (عشان أي نسخة جديدة تظهر فورًا)، الأصول cache-first
    مع تحديث في الخلفية، ونداء مواقيت الصلاة network-first مع الرجوع لآخر رد محفوظ. */
-var CACHE = 'noor-runtime-v1';
+var CACHE = 'noor-runtime-v2';
 var SHELL = [
   './',
   'index.html',
@@ -80,6 +80,19 @@ self.addEventListener('fetch', function (e) {
         return res;
       }).catch(function () { return cached; });
       return cached || network;
+    })
+  );
+});
+
+/* ضغط على إشعار الصلاة: رجّع تاب الموقع للواجهة */
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].url.indexOf(self.registration.scope) === 0 && 'focus' in list[i]) return list[i].focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(self.registration.scope);
     })
   );
 });

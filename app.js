@@ -694,6 +694,19 @@
   var NOTIFY_KEY = 'noor.notify';
 
   function notifySupported() { return typeof window.Notification !== 'undefined'; }
+
+  /* الصفحة على الموبايل مش بتقدر تعمل new Notification (بيرمي TypeError في كروم أندرويد وسفاري)،
+     فبنبعت من الـ service worker لو متسجل، والـ constructor fallback للديسكتوب بس. */
+  function notifyShow(title, opts) {
+    var o = opts || {};
+    var fallback = function () { try { new Notification(title, o); } catch (e) {} };
+    if (!('serviceWorker' in navigator)) { fallback(); return; }
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (reg && reg.showNotification) {
+        reg.showNotification(title, o).catch(function () { fallback(); });
+      } else { fallback(); }
+    }).catch(fallback);
+  }
   function notifyOn() {
     return !!store.get(NOTIFY_KEY, false) && notifySupported() && Notification.permission === 'granted';
   }
@@ -712,7 +725,7 @@
       return;
     }
     note.textContent = on
-      ? 'شغال. الإشعار بيوصل والموقع مفتوح في تاب. لو قفلت التاب أو المتصفح مش هيوصل حاجة.'
+      ? 'شغال. الإشعار بيوصل والموقع مفتوح. لو قفلت التاب أو المتصفح مش هيوصل حاجة. على الآيفون لازم تكون مضيف التطبيق على الشاشة الرئيسية (iOS 16.4 أو أحدث).'
       : 'الإشعارات بتتبعت بس والموقع مفتوح في تاب — المتصفحات مش بتسمح لموقع ثابت يبعت إشعار وهو مقفول.';
   }
 
@@ -723,7 +736,7 @@
       store.set(NOTIFY_KEY, perm === 'granted');
       renderNotify();
       if (perm === 'granted') {
-        try { new Notification('نور', { body: 'تم تفعيل تنبيه الصلاة. هيوصلك إشعار وقت دخول كل صلاة والموقع مفتوح.' }); } catch (e) {}
+        notifyShow('نور', { body: 'تم تفعيل تنبيه الصلاة. هيوصلك إشعار وقت دخول كل صلاة والموقع مفتوح.', tag: 'noor-on' });
       }
     };
     if (Notification.permission === 'granted') { done('granted'); return; }
@@ -748,10 +761,7 @@
       if (sent.keys.indexOf(p[0]) !== -1) return;
       sent.keys.push(p[0]);
       fresh = true;
-      try {
-        var n = new Notification('نور — ' + p[1], { body: 'حان وقت صلاة ' + p[1] + ' · ' + hm, tag: 'noor-' + p[0] });
-        n.onclick = function () { try { window.focus(); } catch (e) {} n.close(); };
-      } catch (e) {}
+      notifyShow('نور — ' + p[1], { body: 'حان وقت صلاة ' + p[1] + ' · ' + hm, tag: 'noor-' + p[0], dir: 'rtl', lang: 'ar' });
     });
     if (fresh) store.set('noor.notifySent', sent);
   }
