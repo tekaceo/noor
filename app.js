@@ -439,7 +439,7 @@
   });
   $('#view-adhkar .progress-row').appendChild(resetAdhBtn);
 
-  fetch('adhkar.json?v=12', { cache: 'force-cache' })
+  fetch('adhkar.json?v=13', { cache: 'force-cache' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       ADH.data = j;
@@ -639,7 +639,13 @@
     return out.sort(function (x, y) { return x.days - y.days; });
   }
 
-  function inDays(n) { return n === 0 ? 'النهاردة' : (n === 1 ? 'بكرة' : 'بعد ' + n + ' يوم'); }
+  function inDays(n) {
+    if (n === 0) return 'النهاردة';
+    if (n === 1) return 'بكرة';
+    if (n === 2) return 'بعد يومين';
+    if (n <= 10) return 'بعد ' + n + ' أيام';
+    return 'بعد ' + n + ' يوم';
+  }
 
   function renderFasting() {
     var today = new Date();
