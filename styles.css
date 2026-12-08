@@ -1891,3 +1891,129 @@ main::-webkit-scrollbar{display:none}
   color:var(--ink);
 }
 .sr-ch-row{margin-top:6px}
+
+/* ---------------- سبحة: ثلاثة أشكال للعدّاد ---------------- */
+.tasbih-modes{
+  display:flex;
+  gap:6px;
+  justify-content:center;
+  margin:16px 0 4px;
+}
+.tasbih-modes button{
+  padding:7px 15px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  font-family:var(--ui);
+  font-size:.74rem;
+  line-height:1.3;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .25s var(--ease),border-color .25s var(--ease),background .25s var(--ease);
+}
+.tasbih-modes button:hover{color:var(--ink-dim);border-color:var(--line-strong)}
+.tasbih-modes button.is-on{
+  color:var(--gold);
+  border-color:rgba(var(--accent-rgb),.45);
+  background:rgba(var(--accent-rgb),.1);
+}
+[data-theme="cream"] .tasbih-modes button.is-on,
+[data-theme="rose"] .tasbih-modes button.is-on{color:var(--accent-text)}
+
+.tbeads,.tstar{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  overflow:visible;
+}
+
+.tasbih-stage[data-mode="beads"] .ring,
+.tasbih-stage[data-mode="star"] .ring,
+.tasbih-stage[data-mode="neon"] .ring{display:none}
+.tasbih-stage[data-mode="star"] .tbeads,
+.tasbih-stage[data-mode="neon"] .tbeads{display:none}
+.tasbih-stage[data-mode="beads"] .tstar,
+.tasbih-stage[data-mode="neon"] .tstar{display:none}
+
+.tbeads-strand{
+  fill:none;
+  stroke:rgba(var(--accent-rgb),.2);
+  stroke-width:1.2;
+}
+.tbead{
+  fill:rgba(0,0,0,0);
+  stroke:rgba(var(--accent-rgb),.38);
+  stroke-width:1.4;
+  transition:fill .3s var(--ease),stroke .3s var(--ease);
+}
+.tbead.is-done{
+  fill:rgba(var(--accent-rgb),.5);
+  stroke:rgba(var(--accent-rgb),.8);
+}
+.tbead.is-active{
+  fill:var(--gold);
+  stroke:var(--gold);
+  filter:drop-shadow(0 0 7px rgba(var(--accent-rgb),.85));
+}
+.tbeads-tassel{
+  fill:none;
+  stroke:rgba(var(--accent-rgb),.32);
+  stroke-width:1.4;
+  stroke-linecap:round;
+}
+
+#tstar-g{
+  transform-origin:120px 120px;
+  transition:transform .55s var(--ease);
+}
+.tstar-seg{
+  fill:rgba(var(--accent-rgb),.92);
+  stroke:rgba(var(--accent-rgb),.45);
+  stroke-width:.7;
+  transition:opacity .4s var(--ease);
+}
+
+.tasbih-dhikr{display:none}
+.tasbih-stage[data-mode="neon"] .tasbih-btn{
+  width:auto;
+  height:auto;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+.tasbih-stage[data-mode="neon"] .tasbih-btn::before{display:none}
+.tasbih-stage[data-mode="neon"] .tasbih-count{
+  font-family:var(--display);
+  font-size:4.8rem;
+  line-height:1;
+  color:var(--gold-bright);
+  text-shadow:
+    0 0 14px rgba(var(--accent-rgb),.6),
+    0 0 44px rgba(var(--accent-rgb),.34),
+    0 0 90px rgba(var(--accent-rgb),.18);
+}
+.tasbih-stage[data-mode="neon"] .tasbih-target{
+  display:block;
+  margin-top:8px;
+  font-size:.82rem;
+  color:var(--muted);
+}
+.tasbih-stage[data-mode="neon"] .tasbih-dhikr{
+  display:block;
+  position:absolute;
+  left:0;right:0;
+  bottom:6%;
+  text-align:center;
+  font-family:var(--display);
+  font-size:1.02rem;
+  color:var(--ink-dim);
+}
+.tasbih-stage[data-mode="neon"]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:reduce){
+  #tstar-g{transition:none}
+}

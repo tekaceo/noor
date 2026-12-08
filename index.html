@@ -37,7 +37,7 @@
   if(t==='cream'||t==='rose') r.className+=' is-light';
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=40">
+<link rel="stylesheet" href="styles.css?v=41">
 </head>
 <body>
 
@@ -184,7 +184,20 @@
 
       <div class="dhikr-pills" id="dhikr-pills" role="tablist" aria-label="اختر الذكر"></div>
 
-      <div class="tasbih-stage">
+      <div class="tasbih-modes" id="tasbih-modes" role="tablist" aria-label="شكل العدّاد">
+        <button type="button" data-mode="beads" role="tab" aria-selected="false">خرزات</button>
+        <button type="button" data-mode="star" role="tab" aria-selected="false">نجمة</button>
+        <button type="button" data-mode="neon" role="tab" aria-selected="true">نيون</button>
+      </div>
+
+      <div class="tasbih-stage" id="tasbih-stage" data-mode="neon">
+        <svg class="tbeads" viewBox="0 0 320 320" aria-hidden="true">
+          <path class="tbeads-strand" id="tbeads-strand"/>
+          <g id="tbeads-g"></g>
+        </svg>
+        <svg class="tstar" viewBox="0 0 240 240" aria-hidden="true">
+          <g id="tstar-g"></g>
+        </svg>
         <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
           <circle class="ring-track" cx="120" cy="120" r="112"/>
           <circle class="ring-fill" id="ring-fill" cx="120" cy="120" r="112"/>
@@ -193,6 +206,7 @@
           <span class="tasbih-count" id="tasbih-count">0</span>
           <span class="tasbih-target" id="tasbih-target">من ٣٣</span>
         </button>
+        <span class="tasbih-dhikr" id="tasbih-dhikr">سبحان الله</span>
       </div>
 
       <p class="tasbih-hint" id="tasbih-hint">اضغط الدائرة للعدّ</p>
@@ -488,6 +502,6 @@
 </div>
 
 <script src="push.js?v=3"></script>
-<script src="app.js?v=41"></script>
+<script src="app.js?v=42"></script>
 </body>
 </html>

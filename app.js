@@ -262,10 +262,106 @@
     });
   }
 
+  /* ---------- أشكال العدّاد الثلاثة ---------- */
+  var tmode = store.get('noor.tasbihMode', 'neon');
+  var STAR_ROT = 0;
+  var SVGNS = 'http://www.w3.org/2000/svg';
+
+  function polar(cx, cy, r, deg) {
+    var a = (deg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+  }
+
+  function buildBeads() {
+    var g = $('#tbeads-g');
+    if (!g) return;
+    var start = 126, end = 414, span = end - start, n = 33;
+    var strand = $('#tbeads-strand');
+    if (strand) {
+      var p1 = polar(160, 160, 126, start), p2 = polar(160, 160, 126, end);
+      strand.setAttribute('d', 'M' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1) +
+        ' A126 126 0 1 1 ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1));
+    }
+    g.innerHTML = '';
+    for (var i = 0; i < n; i++) {
+      var ang = start + span * (i / (n - 1));
+      var p = polar(160, 160, 126, ang);
+      var c = document.createElementNS(SVGNS, 'circle');
+      c.setAttribute('cx', p.x.toFixed(1));
+      c.setAttribute('cy', p.y.toFixed(1));
+      c.setAttribute('r', '6.4');
+      c.setAttribute('class', 'tbead');
+      g.appendChild(c);
+    }
+    var tassel = document.createElementNS(SVGNS, 'path');
+    tassel.setAttribute('class', 'tbeads-tassel');
+    tassel.setAttribute('d', 'M160 292 L160 306 M154 306 L166 306');
+    g.appendChild(tassel);
+  }
+
+  function buildStar() {
+    var g = $('#tstar-g');
+    if (!g) return;
+    g.innerHTML = '';
+    var cx = 120, cy = 120, rOut = 106, rIn = 42;
+    for (var k = 0; k < 8; k++) {
+      var a0 = k * 45, a1 = a0 + 45;
+      var tip = polar(cx, cy, rOut, a0 + 22.5);
+      var s0 = polar(cx, cy, rIn, a0), s1 = polar(cx, cy, rIn, a1);
+      var p = document.createElementNS(SVGNS, 'path');
+      p.setAttribute('d', 'M' + cx + ' ' + cy +
+        ' L' + s0.x.toFixed(1) + ' ' + s0.y.toFixed(1) +
+        ' L' + tip.x.toFixed(1) + ' ' + tip.y.toFixed(1) +
+        ' L' + s1.x.toFixed(1) + ' ' + s1.y.toFixed(1) + ' Z');
+      p.setAttribute('class', 'tstar-seg');
+      g.appendChild(p);
+    }
+  }
+
+  function renderBeads(inRound, target) {
+    var beads = $$('#tbeads-g .tbead');
+    if (!beads.length) return;
+    var done = Math.round((inRound / target) * beads.length);
+    var active = Math.min(done, beads.length - 1);
+    beads.forEach(function (b, i) {
+      b.classList.toggle('is-done', i < done);
+      b.classList.toggle('is-active', i === active);
+    });
+  }
+
+  function renderStar(inRound, target) {
+    var segs = $$('#tstar-g .tstar-seg');
+    if (!segs.length) return;
+    var p = target ? inRound / target : 0;
+    segs.forEach(function (seg, k) {
+      var f = Math.max(0, Math.min(1, p * 8 - k));
+      seg.style.opacity = String(0.16 + f * 0.84);
+    });
+  }
+
+  function setTmode(m) {
+    tmode = m;
+    store.set('noor.tasbihMode', m);
+    var st = $('#tasbih-stage');
+    if (st) st.setAttribute('data-mode', m);
+    $$('#tasbih-modes [data-mode]').forEach(function (b) {
+      var on = b.getAttribute('data-mode') === m;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderTasbih();
+  }
+
   function renderTasbih() {
     var d = activeDhikr();
     var rec = tstate.data[d.id];
     var inRound = rec.c % d.target;
+    var stage = $('#tasbih-stage');
+    if (stage) stage.setAttribute('data-mode', tmode);
+    var dn = $('#tasbih-dhikr');
+    if (dn) dn.textContent = d.label;
+    renderBeads(inRound, d.target);
+    renderStar(inRound, d.target);
     $('#tasbih-count').textContent = rec.c;
     $('#tasbih-target').textContent = 'من ' + d.target;
     $('#ring-fill').style.strokeDashoffset = String(RING_LEN - (inRound / d.target) * RING_LEN);
@@ -293,6 +389,9 @@
     } else {
       buzz(9);
     }
+    STAR_ROT += 6;
+    var sg = $('#tstar-g');
+    if (sg) sg.style.transform = 'rotate(' + STAR_ROT + 'deg)';
     store.set('noor.tasbih', tstate);
     renderTasbih();
   });
@@ -313,6 +412,16 @@
     renderTasbih();
     buzz([10, 30, 10]);
   });
+
+  buildBeads();
+  buildStar();
+  $$('#tasbih-modes [data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      setTmode(b.getAttribute('data-mode'));
+      buzz(6);
+    });
+  });
+  setTmode(tmode);
 
   /* ============================================================
      ADHKAR
