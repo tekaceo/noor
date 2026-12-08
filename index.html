@@ -7,6 +7,11 @@
 <meta name="description" content="نور: سبحة رقمية، أذكار الصباح والمساء، ومواقيت الصلاة وعدّاد لرمضان.">
 <meta name="theme-color" content="#07090C">
 <meta name="color-scheme" content="dark light">
+<link rel="manifest" href="manifest.json" id="manifest-link">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="نور">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090C11'/%3E%3Cpath d='M32 10l4.6 9.9L47 22l-7.6 7.6L41 40l-9-5-9 5 1.6-10.4L17 22l10.4-2.1z' fill='%23D8B678' opacity='.9'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +27,7 @@
   document.documentElement.setAttribute('data-theme',t);
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 
@@ -291,6 +296,14 @@
     </div>
     <p class="set-note" id="notify-note">الإشعارات بتتبعت بس والموقع مفتوح في تاب — المتصفحات مش بتسمح لموقع ثابت يبعت إشعار وهو مقفول.</p>
 
+    <div class="set-row" id="install-row" hidden>
+      <div class="set-copy">
+        <p class="set-name">ثبّت التطبيق</p>
+        <p class="set-sub">يفتح من الشاشة الرئيسية زي أي تطبيق، ويشتغل أوفلاين.</p>
+      </div>
+      <button class="install-btn" id="install-btn" type="button">تثبيت</button>
+    </div>
+
     <div class="set-row">
       <div class="set-copy">
         <p class="set-name">ذكر كل ربع ساعة</p>
@@ -303,6 +316,6 @@
   </div>
 </div>
 
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

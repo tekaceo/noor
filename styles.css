@@ -1078,3 +1078,21 @@ main{position:relative;z-index:1}
 @media (min-width:720px){
   .dhikr-toast{bottom:26px}
 }
+
+/* ---------------- install button ---------------- */
+.install-btn{
+  flex:0 0 auto;
+  padding:9px 18px;
+  border-radius:999px;
+  border:1px solid rgba(240,220,174,.5);
+  background:linear-gradient(180deg,rgba(216,182,120,.95),rgba(196,160,98,.95));
+  color:#12100B;
+  font-family:var(--ui);
+  font-size:.82rem;
+  font-weight:500;
+  cursor:pointer;
+  transition:filter .25s var(--ease),transform .2s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.install-btn:hover{filter:brightness(1.06)}
+.install-btn:active{transform:scale(.97)}

@@ -439,7 +439,7 @@
   });
   $('#view-adhkar .progress-row').appendChild(resetAdhBtn);
 
-  fetch('adhkar.json?v=15', { cache: 'force-cache' })
+  fetch('adhkar.json?v=16', { cache: 'force-cache' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       ADH.data = j;
@@ -531,6 +531,8 @@
     document.documentElement.setAttribute('data-theme', t);
     var meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t === 'light' ? '#F6F0E3' : '#07090C');
+    var ml = document.getElementById('manifest-link');
+    if (ml) ml.setAttribute('href', t === 'light' ? 'manifest-light.json' : 'manifest.json');
     var btn = $('#theme-btn');
     if (btn) {
       var label = t === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح';
@@ -804,9 +806,64 @@
   }
 
   /* ============================================================
+     PWA  (install + offline)
+     ============================================================ */
+  var deferredPrompt = null;
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+
+  function hideInstall() {
+    var row = $('#install-row');
+    if (row) row.hidden = true;
+  }
+
+  function showInstall() {
+    var row = $('#install-row');
+    if (!row) return;
+    row.hidden = isStandalone();
+  }
+
+  function initPWA() {
+    if (isStandalone()) hideInstall();
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstall();
+    });
+
+    window.addEventListener('appinstalled', function () {
+      deferredPrompt = null;
+      hideInstall();
+    });
+
+    var btn = $('#install-btn');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        if (!deferredPrompt) { hideInstall(); return; }
+        try {
+          deferredPrompt.prompt();
+          var choice = deferredPrompt.userChoice;
+          var done = function () { deferredPrompt = null; hideInstall(); };
+          if (choice && choice.then) choice.then(done); else done();
+        } catch (e) { deferredPrompt = null; hideInstall(); }
+      });
+    }
+
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  }
+
+  /* ============================================================
      BOOT
      ============================================================ */
   initTheme();
+  initPWA();
   renderDhikrSwitch();
   renderFasting();
   renderNotify();
