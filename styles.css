@@ -195,6 +195,8 @@ body{
 main{
   position:relative;
   z-index:1;
+  display:flex;
+  flex-direction:column;
   flex:1 1 auto;
   min-height:0;
   overflow-y:auto;
@@ -811,6 +813,23 @@ main::-webkit-scrollbar{display:none}
   html,body{overscroll-behavior:none}
   body{height:100dvh}
 }
+
+/* closing line: fills the shell when a view is short */
+.app-foot{
+  margin-top:auto;
+  padding:30px 24px calc(18px + env(safe-area-inset-bottom));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  text-align:center;
+  color:var(--muted);
+  font-size:.7rem;
+  line-height:1.85;
+  font-weight:300;
+}
+.app-foot p{margin:0;max-width:36ch}
+.foot-mark{color:var(--gold);opacity:.55;font-size:.78rem;line-height:1}
 
 /* ---------------- motion ---------------- */
 .reveal{
