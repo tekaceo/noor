@@ -381,7 +381,7 @@
 
       var ref = document.createElement('span');
       ref.className = 'dh-ref';
-      ref.textContent = item.r || '';
+      ref.textContent = noBreakRefs(item.r || '');
 
       var badge = document.createElement('span');
       badge.className = 'dh-badge';
@@ -631,6 +631,11 @@
     });
   }
 
+  /* المراجع فيها أرقام زي 3/168 — مانخليش الشرطة المائلة تكسر الرقم على سطرين */
+  function noBreakRefs(t) {
+    return String(t).replace(/\s*\/\s*/g, '\u2060/\u2060');
+  }
+
   function paintChapterItems(ch) {
     var box = $('#chapter-items');
     box.innerHTML = '';
@@ -651,7 +656,7 @@
       }
       var ref = document.createElement('span');
       ref.className = 'dh-ref';
-      ref.textContent = it[2] || '';
+      ref.textContent = noBreakRefs(it[2] || '');
       foot.appendChild(ref);
       card.appendChild(text);
       card.appendChild(foot);
@@ -1561,7 +1566,8 @@
     buzz(6);
   });
 
-  $('#chapter-back').addEventListener('click', closeChapter);
+  var chBackBtn = $('#chapter-back');
+  if (chBackBtn) chBackBtn.addEventListener('click', closeChapter);
   $('#settings-btn').addEventListener('click', function () { openSettings(true); });
   $('#settings-close').addEventListener('click', function () { openSettings(false); });
   $('#settings-sheet').addEventListener('click', function (e) { if (e.target === this) openSettings(false); });
