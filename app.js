@@ -438,7 +438,7 @@
   });
   $('#view-adhkar .progress-row').appendChild(resetAdhBtn);
 
-  fetch('adhkar.json?v=7', { cache: 'force-cache' })
+  fetch('adhkar.json?v=8', { cache: 'force-cache' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       ADH.data = j;
