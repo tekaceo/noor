@@ -438,7 +438,7 @@
   });
   $('#view-adhkar .progress-row').appendChild(resetAdhBtn);
 
-  fetch('adhkar.json?v=9', { cache: 'force-cache' })
+  fetch('adhkar.json?v=10', { cache: 'force-cache' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       ADH.data = j;
@@ -522,8 +522,52 @@
   }
 
   /* ============================================================
+     THEME  (dark / light)
+     ============================================================ */
+  var THEME_KEY = 'noor.theme';
+
+  function paintTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var meta = $('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#F6F0E3' : '#07090C');
+    var btn = $('#theme-btn');
+    if (btn) {
+      var label = t === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      btn.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
+    }
+  }
+
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+
+  function initTheme() {
+    paintTheme(currentTheme());
+    var btn = $('#theme-btn');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        var next = currentTheme() === 'light' ? 'dark' : 'light';
+        store.set(THEME_KEY, next);
+        paintTheme(next);
+        buzz(8);
+      });
+    }
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: light)');
+      var follow = function (e) {
+        if (!store.get(THEME_KEY, null)) paintTheme(e.matches ? 'light' : 'dark');
+      };
+      if (mq.addEventListener) mq.addEventListener('change', follow);
+      else if (mq.addListener) mq.addListener(follow);
+    }
+  }
+
+  /* ============================================================
      BOOT
      ============================================================ */
+  initTheme();
   renderPills();
   renderTasbih();
   renderSalah();
