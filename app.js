@@ -601,11 +601,9 @@
   function paintChapters(list) {
     var box = $('#chapter-grid');
     if (!box) return;
-    var q = ($('#chapter-filter').value || '').trim();
     box.innerHTML = '';
     var shown = 0;
     list.forEach(function (ch) {
-      if (q && ch.t.indexOf(q) === -1) return;
       shown++;
       var b = document.createElement('button');
       b.type = 'button';
@@ -636,9 +634,10 @@
   function paintChapterItems(ch) {
     var box = $('#chapter-items');
     box.innerHTML = '';
-    (ch.items || []).forEach(function (it) {
+    (ch.items || []).forEach(function (it, idx) {
       var card = document.createElement('div');
       card.className = 'adhkar-card is-static';
+      card.setAttribute('data-idx', idx);
       var text = document.createElement('span');
       text.className = 'dh-text';
       text.textContent = it[0];
@@ -660,18 +659,16 @@
     });
   }
 
-  function openChapter(ch) {
-    $('#view-adhkar').classList.add('is-chapter');
-    $('#chapters-block').hidden = true;
-    $('#chapter-reader').hidden = false;
+  function openChapter(ch, idx) {
+    adhMode('chapter');
     $('#chapter-title').textContent = ch.t;
     $('#chapter-sub').textContent = 'من حصن المسلم · ' + ch.n + ' ذكر';
     var box = $('#chapter-items');
     var main = document.getElementById('main');
     if (main) main.scrollTop = 0;
-    if (CH_CACHE[ch.s]) { paintChapterItems(CH_CACHE[ch.s]); return; }
+    if (CH_CACHE[ch.s]) { paintChapterItems(CH_CACHE[ch.s]); focusItem(idx); return; }
     var saved = store.get('noor.ch.' + ch.s, null);
-    if (saved && saved.items) { CH_CACHE[ch.s] = saved; paintChapterItems(saved); return; }
+    if (saved && saved.items) { CH_CACHE[ch.s] = saved; paintChapterItems(saved); focusItem(idx); return; }
     box.innerHTML = '<p class="fine">جارٍ التحميل…</p>';
     fetch('adhkar/' + ch.s + '.json', { cache: 'force-cache' })
       .then(function (r) { return r.json(); })
@@ -679,19 +676,262 @@
         CH_CACHE[ch.s] = data;
         store.set('noor.ch.' + ch.s, data);
         paintChapterItems(data);
+        focusItem(idx);
       })
       .catch(function () {
         box.innerHTML = '<p class="fine">تعذّر تحميل القسم. جرّب تاني.</p>';
       });
   }
 
+  function focusItem(idx) {
+    if (idx === null || idx === undefined || idx < 0) return;
+    var main = document.getElementById('main');
+    var card = document.querySelector('#chapter-items .adhkar-card[data-idx="' + idx + '"]');
+    if (!main || !card) return;
+    requestAnimationFrame(function () {
+      var bar = $('#adhkar-bar');
+      var off = (bar ? bar.getBoundingClientRect().height : 0) + 14;
+      main.scrollTop += card.getBoundingClientRect().top - main.getBoundingClientRect().top - off;
+      card.classList.add('is-flash');
+      setTimeout(function () { card.classList.remove('is-flash'); }, 2400);
+    });
+  }
+
   function closeChapter() {
-    $('#view-adhkar').classList.remove('is-chapter');
-    $('#chapter-reader').hidden = true;
-    $('#chapters-block').hidden = false;
+    adhMode('home');
     var main = document.getElementById('main');
     if (main) main.scrollTop = 0;
   }
+
+  /* ---------- السطر الثابت: بحث شامل في كل الأذكار + أقسام سريعة ---------- */
+  var S_DATA = null, sLoad = null, sTimer = null, sSeq = 0;
+
+  function adhMode(mode) {
+    var v = $('#view-adhkar');
+    if (!v) return;
+    v.classList.toggle('is-chapter', mode === 'chapter');
+    v.classList.toggle('is-results', mode === 'results');
+    $('#chapter-reader').hidden = mode !== 'chapter';
+    $('#adhkar-results').hidden = mode !== 'results';
+    $('#chapters-block').hidden = mode !== 'home';
+    $('#adhkar-back').hidden = mode === 'home';
+  }
+
+  function scrollMainTop() {
+    var main = document.getElementById('main');
+    if (main) main.scrollTop = 0;
+  }
+
+  function normAr(t) {
+    return String(t || '')
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\u0624/g, '\u0648')
+      .replace(/\u0626/g, '\u064A')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function loadSearch() {
+    if (S_DATA) return Promise.resolve(S_DATA);
+    if (sLoad) return sLoad;
+    sLoad = fetch('adhkar-search.json?v=33', { cache: 'force-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var items = (j.items || []).map(function (it) {
+          return { s: it[0], i: it[1], t: it[2], n: normAr(it[2]) };
+        });
+        S_DATA = { chapters: j.chapters || [], items: items };
+        return S_DATA;
+      })
+      .catch(function (e) { sLoad = null; throw e; });
+    return sLoad;
+  }
+
+  var AR_EQ = { '\u0627': '[\u0627\u0623\u0625\u0622\u0671]', '\u064A': '[\u064A\u0649]', '\u0647': '[\u0647\u0629]', '\u0648': '[\u0648\u0624]' };
+  var DIAC = '[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]*';
+  function loosePattern(w) {
+    var out = '';
+    for (var i = 0; i < w.length; i++) {
+      var c = w.charAt(i);
+      out += (AR_EQ[c] || c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) + DIAC;
+    }
+    return out;
+  }
+
+  function snippetNode(text, start, end, re) {
+    var frag = document.createDocumentFragment();
+    var s = text.slice(start, end);
+    var last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(s)) !== null) {
+      if (!m[0].length) { re.lastIndex++; continue; }
+      if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+      var mk = document.createElement('mark');
+      mk.textContent = m[0];
+      frag.appendChild(mk);
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    return frag;
+  }
+
+  function paintResults(hits, chHits, words, rawQ) {
+    var box = $('#adhkar-results');
+    box.innerHTML = '';
+    var chMap = {};
+    (S_DATA ? S_DATA.chapters : []).forEach(function (c) { chMap[c[0]] = c[1]; });
+    var q = rawQ.trim();
+
+    var head = document.createElement('p');
+    head.className = 'sr-count';
+    head.textContent = hits.length ? (hits.length + ' نتيجة · «' + q + '»') : ('مفيش نتائج لـ «' + q + '»');
+    box.appendChild(head);
+
+    if (chHits.length) {
+      var row = document.createElement('div');
+      row.className = 'sr-ch-row';
+      chHits.slice(0, 6).forEach(function (c) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = c[1];
+        b.addEventListener('click', function () { openChapterByKey(c[0]); });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    }
+
+    var re = new RegExp(words.map(loosePattern).join('|'), 'g');
+    var firstRe = new RegExp('(' + words.map(loosePattern).join('|') + ')');
+
+    hits.slice(0, 60).forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sr-item';
+      var k = document.createElement('span');
+      k.className = 'sr-k';
+      k.textContent = chMap[it.s] || 'قسم';
+      var t = document.createElement('span');
+      t.className = 'sr-t';
+      var text = it.t;
+      var m = firstRe.exec(text);
+      var start = m ? Math.max(0, m.index - 60) : 0;
+      var end = Math.min(text.length, start + 220);
+      if (start > 0) t.appendChild(document.createTextNode('… '));
+      t.appendChild(snippetNode(text, start, end, re));
+      if (end < text.length) t.appendChild(document.createTextNode(' …'));
+      b.appendChild(k);
+      b.appendChild(t);
+      b.addEventListener('click', function () { openChapterByKey(it.s, it.i); });
+      box.appendChild(b);
+    });
+
+    if (hits.length > 60) {
+      var more = document.createElement('p');
+      more.className = 'sr-count';
+      more.textContent = 'فيه ' + (hits.length - 60) + ' نتيجة تانية — كمّل كتابة عشان توصلها.';
+      box.appendChild(more);
+    }
+  }
+
+  function openChapterByKey(key, idx) {
+    loadChapterIndex().then(function (list) {
+      var ch = null;
+      for (var i = 0; i < list.length; i++) { if (list[i].s === key) { ch = list[i]; break; } }
+      if (ch) openChapter(ch, idx);
+    }).catch(function () {});
+  }
+
+  function runSearch(raw) {
+    var q = normAr(raw);
+    var box = $('#adhkar-results');
+    if (q.length < 2) {
+      sSeq++;
+      if ($('#view-adhkar').classList.contains('is-results')) adhMode('home');
+      box.innerHTML = '';
+      return;
+    }
+    var seq = ++sSeq;
+    adhMode('results');
+    box.innerHTML = '<p class="fine">بيدوّر…</p>';
+    loadSearch().then(function (D) {
+      if (seq !== sSeq) return;
+      var words = q.split(' ').filter(Boolean);
+      var hits = [];
+      for (var i = 0; i < D.items.length; i++) {
+        var it = D.items[i], ok = true;
+        for (var w = 0; w < words.length; w++) {
+          if (it.n.indexOf(words[w]) === -1) { ok = false; break; }
+        }
+        if (ok) hits.push(it);
+      }
+      var chHits = D.chapters.filter(function (c) { return normAr(c[1]).indexOf(q) !== -1; });
+      paintResults(hits, chHits, words, raw);
+    }).catch(function () {
+      if (seq !== sSeq) return;
+      box.innerHTML = '<p class="fine">تعذّر البحث. جرّب تاني.</p>';
+    });
+  }
+
+  function wireAdhkarNav() {
+    var input = $('#adhkar-search');
+    var clear = $('#adhkar-clear');
+    var back = $('#adhkar-back');
+    if (!input || !back) return;
+
+    input.addEventListener('focus', function () { loadSearch().catch(function () {}); });
+    input.addEventListener('input', function () {
+      clear.hidden = !this.value;
+      clearTimeout(sTimer);
+      var v = this.value;
+      sTimer = setTimeout(function () { runSearch(v); }, 130);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); this.blur(); clearTimeout(sTimer); runSearch(this.value); }
+    });
+    clear.addEventListener('click', function () {
+      input.value = '';
+      clear.hidden = true;
+      sSeq++;
+      $('#adhkar-results').innerHTML = '';
+      adhMode('home');
+      input.focus();
+    });
+    back.addEventListener('click', function () {
+      input.value = '';
+      clear.hidden = true;
+      sSeq++;
+      $('#adhkar-results').innerHTML = '';
+      closeChapter();
+    });
+
+    $$('#adhkar-chips [data-chip]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('data-chip');
+        $$('#adhkar-chips [data-chip]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        if (v === 'morning' || v === 'evening') {
+          input.value = ''; clear.hidden = true; sSeq++;
+          $('#adhkar-results').innerHTML = '';
+          adhMode('home');
+          setPeriod(v);
+          scrollMainTop();
+          return;
+        }
+        if (v.indexOf('q:') === 0) {
+          var q = v.slice(2);
+          input.value = q; clear.hidden = false;
+          runSearch(q);
+          scrollMainTop();
+          return;
+        }
+        openChapterByKey(v);
+        scrollMainTop();
+      });
+    });
+  }
+  wireAdhkarNav();
 
   /* ============================================================
      RAMADAN
@@ -1237,9 +1477,6 @@
     buzz(6);
   });
 
-  $('#chapter-filter').addEventListener('input', function () {
-    if (chIndex) paintChapters(chIndex);
-  });
   $('#chapter-back').addEventListener('click', closeChapter);
   $('#settings-btn').addEventListener('click', function () { openSettings(true); });
   $('#settings-close').addEventListener('click', function () { openSettings(false); });

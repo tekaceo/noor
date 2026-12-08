@@ -27,7 +27,7 @@
   document.documentElement.setAttribute('data-theme',t);
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=32">
+<link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
 
@@ -207,6 +207,31 @@
       <p class="eyebrow">حصن المسلم</p>
       <h1 class="view-title" id="adhkar-title">الأذكار</h1>
 
+      <div class="adhkar-bar" id="adhkar-bar">
+        <div class="ab-top">
+          <button class="ab-back" id="adhkar-back" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            <span>كل الأقسام</span>
+          </button>
+          <div class="ab-search" role="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4-4"/></svg>
+            <input id="adhkar-search" type="search" placeholder="دوّر في كل الأذكار" aria-label="بحث في كل الأذكار" autocomplete="off" enterkeyhint="search">
+            <button class="ab-clear" id="adhkar-clear" type="button" hidden aria-label="مسح البحث">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="ab-chips" id="adhkar-chips" role="group" aria-label="أقسام سريعة">
+          <button type="button" data-chip="morning">صباح</button>
+          <button type="button" data-chip="evening">مساء</button>
+          <button type="button" data-chip="ch-28">نوم</button>
+          <button type="button" data-chip="ch-6">حمام</button>
+          <button type="button" data-chip="q:سفر">سفر</button>
+          <button type="button" data-chip="q:طعام">أكل</button>
+          <button type="button" data-chip="ch-34">هم</button>
+        </div>
+      </div>
+
       <div class="segment" role="tablist" aria-label="وقت الأذكار">
         <button class="seg is-active" data-period="morning" type="button" role="tab" aria-selected="true">أذكار الصباح</button>
         <button class="seg" data-period="evening" type="button" role="tab" aria-selected="false">أذكار المساء</button>
@@ -227,9 +252,10 @@
           <h2 class="section-title">باقي الأقسام</h2>
           <span class="chapters-count" id="chapters-count"></span>
         </div>
-        <input class="chapter-search" id="chapter-filter" type="search" placeholder="دوّر على قسم: نوم، سفر، مرض…" aria-label="بحث في الأقسام">
         <div class="chapter-grid" id="chapter-grid"></div>
       </div>
+
+      <div class="adhkar-results" id="adhkar-results" hidden></div>
 
       <div class="chapter-reader" id="chapter-reader" hidden>
         <button class="ghost-btn chapter-back" id="chapter-back" type="button">
@@ -375,6 +401,6 @@
 </div>
 
 <script src="push.js?v=2"></script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>
