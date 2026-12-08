@@ -175,6 +175,7 @@
       renderHijri(hijri);
       renderSalah();
       renderFasting();
+      renderMissed();
       tick();
     }
 
@@ -494,6 +495,40 @@
     $('#salah-bar').style.width = (done / total) * 100 + '%';
     $('#salah-hint').textContent = done === total ? 'كمّلت صلوات اليوم — تقبّل الله'
       : (done ? 'فاضل ' + (total - done) + ' من ٥' : 'ابدأ بالفجر');
+    renderMissed();
+  }
+
+  /* ---- الصلوات اللي خرج وقتها النهاردة ولسه ما اتعلّمتش ---- */
+  function minutesOf(hm) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(hm || ''));
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+
+  function renderMissed() {
+    var el = $('#missed-line');
+    if (!el) return;
+    var t = prayer.today;
+    var names = [];
+    if (t) {
+      var now = new Date();
+      var nowMin = now.getHours() * 60 + now.getMinutes();
+      for (var i = 0; i < SALAH.length - 1; i++) {
+        /* وقت الصلاة بيخلص أول ما يدخل وقت اللي بعدها */
+        var nextMin = minutesOf(t[SALAH[i + 1][0]]);
+        if (nextMin === null || nowMin < nextMin) continue;
+        if (sstate.done[SALAH[i][0]]) continue;
+        names.push(SALAH[i][1]);
+      }
+    }
+    var txt = '';
+    if (names.length) {
+      var joined = names[0];
+      for (var k = 1; k < names.length; k++) joined += ' و' + names[k];
+      txt = 'فات معاد صلاة ' + joined;
+    }
+    var label = $('#missed-text');
+    if (label && label.textContent !== txt) label.textContent = txt;
+    el.hidden = !txt;
   }
 
   /* ============================================================
@@ -911,7 +946,7 @@
   renderSalah();
   loadPrayer();
   renderRamadan();
-  setInterval(function () { tick(); checkPrayerNotify(); }, 1000);
+  setInterval(function () { tick(); checkPrayerNotify(); renderMissed(); }, 1000);
   setInterval(renderRamadan, 1000);
 
   document.addEventListener('visibilitychange', function () {
@@ -926,6 +961,7 @@
     renderFasting();
   });
 
+  $('#missed-line').addEventListener('click', function () { setView('salah'); });
   $('#settings-btn').addEventListener('click', function () { openSettings(true); });
   $('#settings-close').addEventListener('click', function () { openSettings(false); });
   $('#settings-sheet').addEventListener('click', function (e) { if (e.target === this) openSettings(false); });

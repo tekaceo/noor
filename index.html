@@ -27,7 +27,7 @@
   document.documentElement.setAttribute('data-theme',t);
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=23">
+<link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body>
 
@@ -89,6 +89,11 @@
         <ul class="prayer-grid" id="prayer-grid" aria-live="polite"></ul>
         <p class="fine" id="prayer-note">المواقيت حسب هيئة المساحة المصرية عبر Aladhan API.</p>
       </div>
+
+      <button class="missed-line" id="missed-line" type="button" aria-live="polite" hidden>
+        <span class="missed-dot" aria-hidden="true"></span>
+        <span id="missed-text"></span>
+      </button>
 
       <div class="quick">
         <a class="quick-card" href="#tasbih">
@@ -323,6 +328,6 @@
   </div>
 </div>
 
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

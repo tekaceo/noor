@@ -814,6 +814,36 @@ main::-webkit-scrollbar{display:none}
   body{height:100dvh}
 }
 
+/* missed prayers: quiet line under today's times */
+.missed-line{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  width:100%;
+  margin:0 0 14px;
+  padding:13px 16px;
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  background:var(--wash-0);
+  color:var(--ink-dim);
+  font-family:var(--ui);
+  font-size:.82rem;
+  line-height:1.6;
+  text-align:right;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .3s var(--ease),background .3s var(--ease),color .3s var(--ease);
+}
+.missed-line:hover{border-color:var(--line-strong);background:var(--wash-1);color:var(--ink)}
+.missed-line:active{transform:scale(.995)}
+.missed-dot{
+  flex:0 0 auto;
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 0 4px var(--gold-glow);
+}
+
 /* closing line: fills the shell when a view is short */
 .app-foot{
   margin-top:auto;
