@@ -22,7 +22,7 @@
   document.documentElement.setAttribute('data-theme',t);
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
@@ -268,6 +268,10 @@
   </button>
 </nav>
 
+<div class="dhikr-toast" id="dhikr-toast" role="status" aria-live="polite">
+  <span class="dt-text"></span>
+</div>
+
 <div class="sheet-backdrop" id="settings-sheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="sheet-head">
@@ -286,9 +290,19 @@
       </button>
     </div>
     <p class="set-note" id="notify-note">الإشعارات بتتبعت بس والموقع مفتوح في تاب — المتصفحات مش بتسمح لموقع ثابت يبعت إشعار وهو مقفول.</p>
+
+    <div class="set-row">
+      <div class="set-copy">
+        <p class="set-name">ذكر كل ربع ساعة</p>
+        <p class="set-sub">ذكر قصير يظهر على الشاشة كل ١٥ دقيقة، ويختفي لوحده.</p>
+      </div>
+      <button class="switch" id="dhikr-toggle" type="button" role="switch" aria-checked="true" aria-label="ذكر كل ربع ساعة">
+        <span class="switch-knob"></span>
+      </button>
+    </div>
   </div>
 </div>
 
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

@@ -439,7 +439,7 @@
   });
   $('#view-adhkar .progress-row').appendChild(resetAdhBtn);
 
-  fetch('adhkar.json?v=13', { cache: 'force-cache' })
+  fetch('adhkar.json?v=14', { cache: 'force-cache' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       ADH.data = j;
@@ -760,9 +760,54 @@
   }
 
   /* ============================================================
+     DHIKR TOAST  (every 15 min, quiet)
+     ============================================================ */
+  var DHIKR = [
+    'سبحان الله',
+    'الحمد لله',
+    'الله أكبر',
+    'لا إله إلا الله',
+    'أستغفر الله',
+    'أستغفر الله وأتوب إليه',
+    'سبحان الله وبحمده',
+    'سبحان الله العظيم',
+    'لا حول ولا قوة إلا بالله',
+    'سبحان الله والحمد لله ولا إله إلا الله والله أكبر',
+    'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',
+    'اللهم صلِّ وسلم على نبينا محمد',
+    'لا إله إلا أنت سبحانك إني كنت من الظالمين'
+  ];
+  var dhikrOn = store.get('noor.dhikrOn', true) !== false;
+  var dhikrLast = -1;
+  var dhikrHide = null;
+
+  function showDhikr(force) {
+    if (!dhikrOn) return;
+    if (document.hidden) return;
+    if (!force && (current === 'adhkar' || current === 'tasbih')) return;
+    if (!$('#settings-sheet').hidden) return;
+    var i = Math.floor(Math.random() * DHIKR.length);
+    if (i === dhikrLast) i = (i + 1) % DHIKR.length;
+    dhikrLast = i;
+    var el = $('#dhikr-toast');
+    el.querySelector('.dt-text').textContent = DHIKR[i];
+    el.classList.add('is-on');
+    clearTimeout(dhikrHide);
+    dhikrHide = setTimeout(function () { el.classList.remove('is-on'); }, 9000);
+  }
+
+  function renderDhikrSwitch() {
+    var sw = $('#dhikr-toggle');
+    if (!sw) return;
+    sw.classList.toggle('is-on', dhikrOn);
+    sw.setAttribute('aria-checked', dhikrOn ? 'true' : 'false');
+  }
+
+  /* ============================================================
      BOOT
      ============================================================ */
   initTheme();
+  renderDhikrSwitch();
   renderFasting();
   renderNotify();
   renderPills();
@@ -790,6 +835,19 @@
   $('#settings-sheet').addEventListener('click', function (e) { if (e.target === this) openSettings(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openSettings(false); });
   $('#notify-toggle').addEventListener('click', askNotify);
+
+  $('#dhikr-toggle').addEventListener('click', function () {
+    dhikrOn = !dhikrOn;
+    store.set('noor.dhikrOn', dhikrOn);
+    renderDhikrSwitch();
+    if (!dhikrOn) {
+      clearTimeout(dhikrHide);
+      $('#dhikr-toast').classList.remove('is-on');
+    }
+  });
+
+  document.addEventListener('noor:dhikr', function () { showDhikr(true); });
+  setInterval(showDhikr, 15 * 60 * 1000);
 
   var startView = (location.hash || '#home').replace('#', '');
   setView(VIEWS.indexOf(startView) !== -1 ? startView : 'home');
