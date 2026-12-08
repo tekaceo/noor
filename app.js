@@ -1464,7 +1464,9 @@
   /* الذكر المحلي بيمشي على الفترة المختارة، وبيقف لما السيرفر يبقى هو اللي بيبعت */
   function scheduleDhikr() {
     if (dhikrTimer) { clearTimeout(dhikrTimer); dhikrTimer = null; }
-    if (!dhikrOn || pushActive()) return;
+    /* الذكر في الواجهة بيمشي على الفترة المختارة والتطبيق مفتوح،
+       والسيرفر بيكمّل لما يكون مقفول */
+    if (!dhikrOn) return;
     var ms = Math.max(0.5, prefEvery()) * 60000;
     dhikrTimer = setTimeout(function () { showDhikr(); scheduleDhikr(); }, ms);
   }
