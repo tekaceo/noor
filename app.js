@@ -967,41 +967,125 @@
      THEME  (dark / light)
      ============================================================ */
   var THEME_KEY = 'noor.theme';
+  var FONT_KEY = 'noor.font';
+  var THEMES = [
+    { id: 'night', name: 'الليلي الذهبي', light: false, color: '#07090C' },
+    { id: 'cream', name: 'الكريمي', light: true, color: '#F6F0E3' },
+    { id: 'emerald', name: 'زمردي', light: false, color: '#05100C' },
+    { id: 'navy', name: 'كحلي', light: false, color: '#060A14' },
+    { id: 'neon', name: 'أزرق نيون', light: false, color: '#03060B' },
+    { id: 'rose', name: 'روز جولد', light: true, color: '#FBF1EE' }
+  ];
+  var FONTS = [
+    { id: 'kufi', name: 'Reem Kufi' },
+    { id: 'amiri', name: 'Amiri' },
+    { id: 'plex', name: 'IBM Plex' },
+    { id: 'naskh', name: 'Noto Naskh' }
+  ];
 
-  function paintTheme(t) {
-    document.documentElement.setAttribute('data-theme', t);
-    var meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t === 'light' ? '#F6F0E3' : '#07090C');
-    var ml = document.getElementById('manifest-link');
-    if (ml) ml.setAttribute('href', t === 'light' ? 'manifest-light.json' : 'manifest.json');
-    var btn = $('#theme-btn');
-    if (btn) {
-      var label = t === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح';
-      btn.setAttribute('aria-label', label);
-      btn.setAttribute('title', label);
-      btn.setAttribute('aria-pressed', t === 'light' ? 'true' : 'false');
-    }
+  function byId(list, id) {
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; }
+    return null;
+  }
+  function normTheme(v) {
+    if (v === 'dark') return 'night';
+    if (v === 'light') return 'cream';
+    return byId(THEMES, v) ? v : 'night';
+  }
+  function currentTheme() { return normTheme(document.documentElement.getAttribute('data-theme')); }
+  function currentFont() {
+    var f = document.documentElement.getAttribute('data-font');
+    return byId(FONTS, f) ? f : 'kufi';
   }
 
-  function currentTheme() {
-    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  function paintThemeLabel() {
+    var t = byId(THEMES, currentTheme()) || THEMES[0];
+    var f = byId(FONTS, currentFont()) || FONTS[0];
+    var lbl = $('#theme-sub-label');
+    if (lbl) lbl.textContent = t.name + ' · ' + f.name;
+    $$('#theme-grid .theme-card').forEach(function (c) {
+      var on = c.getAttribute('data-t') === t.id;
+      c.classList.toggle('is-on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#font-row .font-chip').forEach(function (c) {
+      var on = c.getAttribute('data-f') === f.id;
+      c.classList.toggle('is-on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function paintTheme(id, quiet) {
+    var t = byId(THEMES, normTheme(id)) || THEMES[0];
+    var root = document.documentElement;
+    root.setAttribute('data-theme', t.id);
+    root.classList.toggle('is-light', !!t.light);
+    var meta = $('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t.color);
+    var ml = document.getElementById('manifest-link');
+    if (ml) ml.setAttribute('href', t.light ? 'manifest-light.json' : 'manifest.json');
+    var btn = $('#theme-btn');
+    if (btn) {
+      var label = t.light ? 'الوضع الداكن' : 'الوضع الفاتح';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      btn.setAttribute('aria-pressed', t.light ? 'true' : 'false');
+    }
+    paintThemeLabel();
+    if (!quiet) store.set(THEME_KEY, t.id);
+  }
+
+  function paintFont(id, quiet) {
+    var f = byId(FONTS, id) || FONTS[0];
+    document.documentElement.setAttribute('data-font', f.id);
+    paintThemeLabel();
+    if (!quiet) store.set(FONT_KEY, f.id);
+  }
+
+  function openThemeSheet(on) {
+    var sh = $('#theme-sheet');
+    if (!sh) return;
+    sh.hidden = !on;
+    if (on) paintThemeLabel();
   }
 
   function initTheme() {
-    paintTheme(currentTheme());
+    paintTheme(currentTheme(), true);
+    paintFont(currentFont(), true);
+
     var btn = $('#theme-btn');
     if (btn) {
       btn.addEventListener('click', function () {
-        var next = currentTheme() === 'light' ? 'dark' : 'light';
-        store.set(THEME_KEY, next);
-        paintTheme(next);
+        var t = byId(THEMES, currentTheme());
+        paintTheme(t && t.light ? 'night' : 'cream');
         buzz(8);
       });
     }
+
+    var open = $('#theme-open');
+    if (open) open.addEventListener('click', function () { openThemeSheet(true); buzz(6); });
+    var close = $('#theme-close');
+    if (close) close.addEventListener('click', function () { openThemeSheet(false); });
+    var sheet = $('#theme-sheet');
+    if (sheet) sheet.addEventListener('click', function (e) { if (e.target === sheet) openThemeSheet(false); });
+
+    $$('#theme-grid .theme-card').forEach(function (c) {
+      c.addEventListener('click', function () {
+        paintTheme(c.getAttribute('data-t'));
+        buzz(8);
+      });
+    });
+    $$('#font-row .font-chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        paintFont(c.getAttribute('data-f'));
+        buzz(8);
+      });
+    });
+
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-color-scheme: light)');
       var follow = function (e) {
-        if (!store.get(THEME_KEY, null)) paintTheme(e.matches ? 'light' : 'dark');
+        if (!store.get(THEME_KEY, null)) paintTheme(e.matches ? 'cream' : 'night', true);
       };
       if (mq.addEventListener) mq.addEventListener('change', follow);
       else if (mq.addListener) mq.addListener(follow);
