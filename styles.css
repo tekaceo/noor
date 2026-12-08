@@ -40,6 +40,9 @@
   --display:'Reem Kufi','IBM Plex Sans Arabic',system-ui,sans-serif;
   --ui:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
   --naskh:'Amiri','IBM Plex Sans Arabic',serif;
+  --bead-glow:rgba(var(--accent-rgb),.55);
+  --bead-done-rim:rgba(var(--accent-rgb),.85);
+  --bead-shadow-op:.42;
   --topbar-h:64px;
   --tabbar-h:70px;
   --ease:cubic-bezier(.22,.61,.36,1);
@@ -1918,6 +1921,11 @@ main::-webkit-scrollbar{display:none}
   border-color:rgba(var(--accent-rgb),.45);
   background:rgba(var(--accent-rgb),.1);
 }
+[data-theme="cream"],[data-theme="rose"]{
+  --bead-glow:rgba(122,76,26,.32);
+  --bead-done-rim:rgba(146,100,38,.8);
+  --bead-shadow-op:.2;
+}
 [data-theme="cream"] .tasbih-modes button.is-on,
 [data-theme="rose"] .tasbih-modes button.is-on{color:var(--accent-text)}
 
@@ -1935,34 +1943,97 @@ main::-webkit-scrollbar{display:none}
 .tasbih-stage[data-mode="neon"] .ring{display:none}
 .tasbih-stage[data-mode="star"] .tbeads,
 .tasbih-stage[data-mode="neon"] .tbeads{display:none}
+.tasbih-stage[data-mode="beads"] .tbeads{pointer-events:auto;cursor:pointer}
 .tasbih-stage[data-mode="beads"] .tstar,
 .tasbih-stage[data-mode="neon"] .tstar{display:none}
 
-.tbeads-strand{
+/* الخيط والخرزات — سبحة خشب حقيقية: حبيبات، لمعة، وظل */
+.tbeads-string{
   fill:none;
-  stroke:rgba(var(--accent-rgb),.2);
-  stroke-width:1.2;
-}
-.tbead{
-  fill:rgba(0,0,0,0);
-  stroke:rgba(var(--accent-rgb),.38);
-  stroke-width:1.4;
-  transition:fill .3s var(--ease),stroke .3s var(--ease);
-}
-.tbead.is-done{
-  fill:rgba(var(--accent-rgb),.5);
-  stroke:rgba(var(--accent-rgb),.8);
-}
-.tbead.is-active{
-  fill:var(--gold);
-  stroke:var(--gold);
-  filter:drop-shadow(0 0 7px rgba(var(--accent-rgb),.85));
-}
-.tbeads-tassel{
-  fill:none;
-  stroke:rgba(var(--accent-rgb),.32);
-  stroke-width:1.4;
+  stroke:#2B1C0E;
+  stroke-width:2.4;
   stroke-linecap:round;
+  opacity:.9;
+}
+.tbead-in{
+  transition:transform .42s cubic-bezier(.34,1.56,.64,1);
+}
+.tbead-body{
+  fill:url(#woodG);
+  transition:fill .4s var(--ease);
+}
+.tbead.is-done .tbead-body{fill:url(#woodGDone)}
+.tbead-grain path{
+  fill:none;
+  stroke:#5A3310;
+  stroke-width:.85;
+  stroke-opacity:.26;
+}
+.tbead-grain path.tg-hi{
+  stroke:#FFE3BC;
+  stroke-opacity:.13;
+  stroke-width:.7;
+}
+.tbead-spec{fill:url(#specG)}
+.tbead-rim{
+  fill:none;
+  stroke:#432508;
+  stroke-opacity:.5;
+  stroke-width:.9;
+  transition:stroke .35s var(--ease),stroke-opacity .35s var(--ease);
+}
+.tbead.is-done .tbead-rim{
+  stroke:var(--bead-done-rim);
+  stroke-opacity:.9;
+}
+.tbead.is-active .tbead-in{
+  transform:translate(var(--lx,0px),var(--ly,0px)) scale(1.17);
+}
+.tbead.is-active .tbead-body{filter:drop-shadow(0 0 7px var(--bead-glow))}
+.tbead.is-active .tbead-rim{
+  stroke:var(--bead-done-rim);
+  stroke-opacity:1;
+  stroke-width:1.1;
+}
+.tbeads-shadow ellipse{
+  fill:#000;
+  opacity:var(--bead-shadow-op,.42);
+}
+.tj-bead{fill:url(#woodG)}
+.tj-rim{
+  fill:none;
+  stroke:#432508;
+  stroke-opacity:.55;
+  stroke-width:1;
+}
+.tj-string{
+  fill:none;
+  stroke:#2B1C0E;
+  stroke-width:2.2;
+  stroke-linecap:round;
+}
+.tj-knot{fill:url(#woodGDone)}
+.tassel-band{
+  fill:none;
+  stroke:#8A5A28;
+  stroke-width:1.6;
+  stroke-linecap:round;
+}
+.tassel-threads{
+  fill:none;
+  stroke:#7A4E22;
+  stroke-width:1.25;
+  stroke-linecap:round;
+  opacity:.95;
+}
+#tbeads-g.nudge{animation:beadsNudge .44s cubic-bezier(.34,1.56,.64,1)}
+@keyframes beadsNudge{
+  from{transform:translate(var(--nx,0px),var(--ny,0px))}
+  to{transform:translate(0,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .tbead-in{transition:none}
+  #tbeads-g.nudge{animation:none}
 }
 
 #tstar-g{

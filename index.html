@@ -37,7 +37,7 @@
   if(t==='cream'||t==='rose') r.className+=' is-light';
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=42">
+<link rel="stylesheet" href="styles.css?v=43">
 </head>
 <body>
 
@@ -185,15 +185,44 @@
       <div class="dhikr-pills" id="dhikr-pills" role="tablist" aria-label="اختر الذكر"></div>
 
       <div class="tasbih-modes" id="tasbih-modes" role="tablist" aria-label="شكل العدّاد">
-        <button type="button" data-mode="beads" role="tab" aria-selected="false">خرزات</button>
+        <button type="button" data-mode="beads" role="tab" aria-selected="true">خرزات</button>
         <button type="button" data-mode="star" role="tab" aria-selected="false">نجمة</button>
-        <button type="button" data-mode="neon" role="tab" aria-selected="true">نيون</button>
+        <button type="button" data-mode="neon" role="tab" aria-selected="false">نيون</button>
       </div>
 
-      <div class="tasbih-stage" id="tasbih-stage" data-mode="neon">
-        <svg class="tbeads" viewBox="0 0 320 320" aria-hidden="true">
-          <path class="tbeads-strand" id="tbeads-strand"/>
+      <div class="tasbih-stage" id="tasbih-stage" data-mode="beads">
+        <svg class="tbeads" id="tbeads" viewBox="0 0 320 320" aria-hidden="true">
+          <defs>
+            <radialGradient id="woodG" cx="35%" cy="24%" r="82%">
+              <stop offset="0%" stop-color="#F4CC95"/>
+              <stop offset="15%" stop-color="#DCA45F"/>
+              <stop offset="40%" stop-color="#B97C3C"/>
+              <stop offset="66%" stop-color="#905725"/>
+              <stop offset="87%" stop-color="#6F4017"/>
+              <stop offset="100%" stop-color="#54300F"/>
+            </radialGradient>
+            <radialGradient id="woodGDone" cx="35%" cy="24%" r="82%">
+              <stop offset="0%" stop-color="#FCDCA9"/>
+              <stop offset="15%" stop-color="#E8B478"/>
+              <stop offset="40%" stop-color="#C88D49"/>
+              <stop offset="66%" stop-color="#9E652B"/>
+              <stop offset="87%" stop-color="#78481C"/>
+              <stop offset="100%" stop-color="#5C3513"/>
+            </radialGradient>
+            <radialGradient id="specG" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF9EF" stop-opacity=".92"/>
+              <stop offset="55%" stop-color="#FFF3DE" stop-opacity=".22"/>
+              <stop offset="100%" stop-color="#FFF3DE" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="beadClip"><circle r="8.4"/></clipPath>
+            <filter id="beadShadowF" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="2.6"/>
+            </filter>
+          </defs>
+          <path class="tbeads-string" id="tbeads-strand"/>
+          <g id="tbeads-shadow" class="tbeads-shadow" filter="url(#beadShadowF)"></g>
           <g id="tbeads-g"></g>
+          <g id="tbeads-tail"></g>
         </svg>
         <svg class="tstar" viewBox="0 0 240 240" aria-hidden="true">
           <g id="tstar-g"></g>
@@ -502,6 +531,6 @@
 </div>
 
 <script src="push.js?v=3"></script>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 </body>
 </html>

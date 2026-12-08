@@ -263,7 +263,7 @@
   }
 
   /* ---------- أشكال العدّاد الثلاثة ---------- */
-  var tmode = store.get('noor.tasbihMode', 'neon');
+  var tmode = store.get('noor.tasbihMode', 'beads');
   var STAR_ROT = 0;
   var SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -272,31 +272,164 @@
     return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
   }
 
+  var BEAD_N = 33;
+  var BEAD_LOOP = [
+    { a: [163, 38], c1: [200, 44], c2: [271, 114], b: [270, 198] },
+    { a: [270, 198], c1: [269, 256], c2: [222, 288], b: [162, 288] },
+    { a: [162, 288], c1: [100, 288], c2: [51, 254], b: [50, 198] },
+    { a: [50, 198], c1: [49, 114], c2: [126, 44], b: [163, 38] }
+  ];
+  var BEADS = { pts: [], cum: [0], total: 0, st: [], active: 0 };
+
+  function bezPt(a, c1, c2, b, t) {
+    var mt = 1 - t, w0 = mt * mt * mt, w1 = 3 * mt * mt * t, w2 = 3 * mt * t * t, w3 = t * t * t;
+    return [w0 * a[0] + w1 * c1[0] + w2 * c2[0] + w3 * b[0],
+            w0 * a[1] + w1 * c1[1] + w2 * c2[1] + w3 * b[1]];
+  }
+
+  function buildLoop() {
+    var pts = [], cum = [0], i, k, seg, STEPS = 40;
+    for (i = 0; i < BEAD_LOOP.length; i++) {
+      seg = BEAD_LOOP[i];
+      for (k = (i ? 1 : 0); k <= STEPS; k++) {
+        pts.push(bezPt(seg.a, seg.c1, seg.c2, seg.b, k / STEPS));
+      }
+    }
+    for (i = 1; i < pts.length; i++) {
+      cum.push(cum[i - 1] + Math.sqrt(Math.pow(pts[i][0] - pts[i - 1][0], 2) +
+                                      Math.pow(pts[i][1] - pts[i - 1][1], 2)));
+    }
+    BEADS.pts = pts; BEADS.cum = cum; BEADS.total = cum[cum.length - 1];
+  }
+
+  function loopAt(len) {
+    var cum = BEADS.cum, lo = 0, hi = cum.length - 1, mid;
+    len = ((len % BEADS.total) + BEADS.total) % BEADS.total;
+    while (lo < hi - 1) { mid = (lo + hi) >> 1; if (cum[mid] <= len) lo = mid; else hi = mid; }
+    var span = (cum[hi] - cum[lo]) || 1, t = (len - cum[lo]) / span;
+    var p0 = BEADS.pts[lo], p1 = BEADS.pts[hi];
+    return [p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t];
+  }
+
+  function loopTangent(len) {
+    var a = loopAt(len - 1.8), b = loopAt(len + 1.8);
+    var dx = b[0] - a[0], dy = b[1] - a[1], m = Math.sqrt(dx * dx + dy * dy) || 1;
+    return [dx / m, dy / m];
+  }
+
+  function svgEl(name, attrs, cls) {
+    var e = document.createElementNS(SVGNS, name);
+    if (cls) e.setAttribute('class', cls);
+    if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  function makeBead(x, y, i) {
+    var g = svgEl('g', {
+      'class': 'tbead',
+      transform: 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')'
+    });
+    var inner = svgEl('g', { 'class': 'tbead-in' });
+
+    inner.appendChild(svgEl('circle', { r: 8.4, 'class': 'tbead-body' }));
+
+    var grain = svgEl('g', {
+      'class': 'tbead-grain',
+      'clip-path': 'url(#beadClip)',
+      transform: 'rotate(' + (((i * 47) % 170) - 85) + ')'
+    });
+    [
+      'M-9.8 -3.6 C-4.4 -5.9 3.6 -2.4 9.8 -4.5',
+      'M-9.8 0.2 C-3.2 -1.9 3.2 2.3 9.8 0',
+      'M-9.8 3.9 C-4.2 2.5 4.2 4.9 9.8 3.4'
+    ].forEach(function (d) { grain.appendChild(svgEl('path', { d: d })); });
+    grain.appendChild(svgEl('path', { d: 'M-9.8 1.7 C-3 0.3 3 3.5 9.8 2.1', 'class': 'tg-hi' }));
+    inner.appendChild(grain);
+
+    inner.appendChild(svgEl('ellipse', {
+      'class': 'tbead-spec',
+      cx: -2.9, cy: -3.3, rx: 3.5, ry: 2.3,
+      transform: 'rotate(-26 -2.9 -3.3)'
+    }));
+    inner.appendChild(svgEl('circle', { r: 8.4, 'class': 'tbead-rim' }));
+
+    g.appendChild(inner);
+    return g;
+  }
+
   function buildBeads() {
     var g = $('#tbeads-g');
     if (!g) return;
-    var start = 126, end = 414, span = end - start, n = 33;
+    buildLoop();
+
     var strand = $('#tbeads-strand');
     if (strand) {
-      var p1 = polar(160, 160, 126, start), p2 = polar(160, 160, 126, end);
-      strand.setAttribute('d', 'M' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1) +
-        ' A126 126 0 1 1 ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1));
+      var d = 'M' + BEAD_LOOP[0].a[0] + ' ' + BEAD_LOOP[0].a[1];
+      BEAD_LOOP.forEach(function (sg) {
+        d += ' C' + sg.c1[0] + ' ' + sg.c1[1] + ' ' + sg.c2[0] + ' ' + sg.c2[1] +
+             ' ' + sg.b[0] + ' ' + sg.b[1];
+      });
+      strand.setAttribute('d', d + ' Z');
     }
+
+    var shadow = $('#tbeads-shadow');
+    if (shadow) shadow.innerHTML = '';
     g.innerHTML = '';
-    for (var i = 0; i < n; i++) {
-      var ang = start + span * (i / (n - 1));
-      var p = polar(160, 160, 126, ang);
-      var c = document.createElementNS(SVGNS, 'circle');
-      c.setAttribute('cx', p.x.toFixed(1));
-      c.setAttribute('cy', p.y.toFixed(1));
-      c.setAttribute('r', '6.4');
-      c.setAttribute('class', 'tbead');
-      g.appendChild(c);
+    BEADS.st = [];
+
+    for (var i = 0; i < BEAD_N; i++) {
+      var len = (i / BEAD_N) * BEADS.total;
+      var p = loopAt(len);
+      var tg = loopTangent(len);
+      var nx = tg[1], ny = -tg[0];
+      if ((p[0] - 160) * nx + (p[1] - 168) * ny < 0) { nx = -nx; ny = -ny; }
+      BEADS.st.push({ x: p[0], y: p[1], tx: tg[0], ty: tg[1], nx: nx, ny: ny });
+
+      var bead = makeBead(p[0], p[1], i);
+      bead.style.setProperty('--lx', (nx * 2.4).toFixed(2) + 'px');
+      bead.style.setProperty('--ly', (ny * 2.4).toFixed(2) + 'px');
+      g.appendChild(bead);
+
+      if (shadow) {
+        shadow.appendChild(svgEl('ellipse', {
+          cx: (p[0] + 1.5).toFixed(2), cy: (p[1] + 3.6).toFixed(2),
+          rx: 7.6, ry: 6.2
+        }));
+      }
     }
-    var tassel = document.createElementNS(SVGNS, 'path');
-    tassel.setAttribute('class', 'tbeads-tassel');
-    tassel.setAttribute('d', 'M160 292 L160 306 M154 306 L166 306');
-    g.appendChild(tassel);
+
+    buildTail();
+  }
+
+  function buildTail() {
+    var tail = $('#tbeads-tail');
+    if (!tail) return;
+    tail.innerHTML = '';
+    var bx = 161, by = 288;
+
+    tail.appendChild(svgEl('path', {
+      'class': 'tj-string', d: 'M' + bx + ' ' + (by + 8) + ' V' + (by + 15)
+    }));
+    tail.appendChild(svgEl('ellipse', {
+      'class': 'tj-bead', cx: bx, cy: by, rx: 8.4, ry: 10.4
+    }));
+    tail.appendChild(svgEl('ellipse', {
+      'class': 'tj-rim', cx: bx, cy: by, rx: 8.4, ry: 10.4
+    }));
+    tail.appendChild(svgEl('ellipse', {
+      'class': 'tj-knot', cx: bx, cy: by + 18, rx: 4.2, ry: 3.4
+    }));
+    tail.appendChild(svgEl('path', {
+      'class': 'tassel-band', d: 'M' + (bx - 4.6) + ' ' + (by + 21) + ' Q' + bx + ' ' + (by + 23.4) + ' ' + (bx + 4.6) + ' ' + (by + 21)
+    }));
+    tail.appendChild(svgEl('path', {
+      'class': 'tassel-threads',
+      d: 'M' + (bx - 3.4) + ' ' + (by + 22) + ' L' + (bx - 9) + ' ' + (by + 36) +
+         ' M' + (bx - 1.6) + ' ' + (by + 22.4) + ' L' + (bx - 4.4) + ' ' + (by + 37) +
+         ' M' + bx + ' ' + (by + 22.6) + ' L' + bx + ' ' + (by + 37.4) +
+         ' M' + (bx + 1.6) + ' ' + (by + 22.4) + ' L' + (bx + 4.4) + ' ' + (by + 37) +
+         ' M' + (bx + 3.4) + ' ' + (by + 22) + ' L' + (bx + 9) + ' ' + (by + 36)
+    }));
   }
 
   function buildStar() {
@@ -323,10 +456,22 @@
     if (!beads.length) return;
     var done = Math.round((inRound / target) * beads.length);
     var active = Math.min(done, beads.length - 1);
+    BEADS.active = active;
     beads.forEach(function (b, i) {
       b.classList.toggle('is-done', i < done);
       b.classList.toggle('is-active', i === active);
     });
+  }
+
+  function nudgeBeads() {
+    var g = $('#tbeads-g');
+    if (!g || tmode !== 'beads') return;
+    var st = BEADS.st[BEADS.active];
+    if (!st) return;
+    g.style.setProperty('--nx', (st.tx * 1.9).toFixed(2) + 'px');
+    g.style.setProperty('--ny', (st.ty * 1.9).toFixed(2) + 'px');
+    g.classList.remove('nudge');
+    requestAnimationFrame(function () { g.classList.add('nudge'); });
   }
 
   function renderStar(inRound, target) {
@@ -375,14 +520,14 @@
     if (q) q.textContent = rec.c;
   }
 
-  $('#tasbih-btn').addEventListener('click', function () {
+  function tasbihTap() {
     var d = activeDhikr();
     var rec = tstate.data[d.id];
     rec.c += 1;
     if (rec.c % d.target === 0) {
       rec.r = Math.floor(rec.c / d.target);
       buzz([14, 45, 14]);
-      var btn = this;
+      var btn = $('#tasbih-btn');
       btn.classList.remove('pulse');
       void btn.offsetWidth;
       btn.classList.add('pulse');
@@ -394,7 +539,12 @@
     if (sg) sg.style.transform = 'rotate(' + STAR_ROT + 'deg)';
     store.set('noor.tasbih', tstate);
     renderTasbih();
-  });
+    nudgeBeads();
+  }
+
+  $('#tasbih-btn').addEventListener('click', tasbihTap);
+  var tsvg = $('#tbeads');
+  if (tsvg) tsvg.addEventListener('click', tasbihTap);
 
   $('#undo-btn').addEventListener('click', function () {
     var rec = tstate.data[activeDhikr().id];
