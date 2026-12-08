@@ -1110,6 +1110,38 @@ main::-webkit-scrollbar{display:none}
 .switch.is-on{border-color:rgba(216,182,120,.5);background:linear-gradient(180deg,rgba(216,182,120,.92),rgba(196,160,98,.92))}
 .switch.is-on .switch-knob{inset-inline-start:calc(100% - 25px);background:#12100B}
 .set-note{margin:8px 0 0;font-size:.74rem;line-height:1.75;color:var(--muted)}
+/* dhikr period select */
+.select-wrap{position:relative;flex:0 0 auto;display:inline-flex;align-items:center}
+.select{
+  appearance:none;
+  -webkit-appearance:none;
+  padding-block:8px;
+  padding-inline:14px 30px;
+  border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:var(--wash-0);
+  color:var(--ink);
+  font-family:var(--ui);
+  font-size:.82rem;
+  font-weight:400;
+  line-height:1.5;
+  cursor:pointer;
+  outline:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .3s var(--ease),background .3s var(--ease);
+}
+.select:hover{border-color:rgba(216,182,120,.45);background:var(--wash-1)}
+.select:focus-visible{border-color:rgba(216,182,120,.6);box-shadow:0 0 0 3px var(--gold-glow)}
+[data-theme="light"] .select:hover{border-color:rgba(176,132,52,.5)}
+.select-arrow{
+  position:absolute;
+  inset-inline-end:11px;
+  width:14px;height:14px;
+  fill:none;stroke:var(--gold);stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;
+  pointer-events:none;
+}
+
 /* android app download — mobile only, deliberately quiet */
 .apk-row{
   display:flex;
@@ -1146,18 +1178,21 @@ main::-webkit-scrollbar{display:none}
   position:fixed;
   z-index:50;
   inset-inline:0;
-  bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px);
+  top:calc(env(safe-area-inset-top) + var(--topbar-h) + 12px);
   display:flex;
   justify-content:center;
   padding:0 18px;
   pointer-events:none;
   opacity:0;
-  transform:translateY(14px);
+  transform:translateY(-14px);
   transition:opacity .55s var(--ease),transform .55s var(--ease);
 }
 .dhikr-toast.is-on{opacity:1;transform:none}
 .dt-text{
   display:inline-block;
+  pointer-events:auto;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
   max-width:100%;
   padding:11px 22px;
   border-radius:999px;
@@ -1174,7 +1209,7 @@ main::-webkit-scrollbar{display:none}
 }
 [data-theme="light"] .dt-text{border-color:rgba(176,132,52,.4);box-shadow:0 16px 36px -24px rgba(84,62,30,.45)}
 @media (min-width:720px){
-  .dhikr-toast{bottom:26px}
+  .dhikr-toast{top:calc(var(--topbar-h) + 14px)}
 }
 
 /* ---------------- install button ---------------- */

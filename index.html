@@ -27,7 +27,7 @@
   document.documentElement.setAttribute('data-theme',t);
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="styles.css?v=30">
 </head>
 <body>
 
@@ -317,12 +317,22 @@
 
     <div class="set-row">
       <div class="set-copy">
-        <p class="set-name">ذكر كل ربع ساعة</p>
-        <p class="set-sub" id="dhikr-sub">ذكر قصير يظهر على الشاشة كل ١٥ دقيقة، ويختفي لوحده.</p>
+        <p class="set-name">ذكر كل فترة</p>
+        <p class="set-sub" id="dhikr-sub">ذكر قصير يظهر فوق الشاشة، ويختفي لوحده.</p>
       </div>
-      <button class="switch" id="dhikr-toggle" type="button" role="switch" aria-checked="true" aria-label="ذكر كل ربع ساعة">
-        <span class="switch-knob"></span>
-      </button>
+      <span class="select-wrap">
+        <select class="select" id="dhikr-every" aria-label="فترة الذكر">
+          <option value="0">مقفول</option>
+          <option value="1">كل دقيقة</option>
+          <option value="5">كل 5 دقايق</option>
+          <option value="6">كل 6 دقايق</option>
+          <option value="7">كل 7 دقايق</option>
+          <option value="10">كل 10 دقايق</option>
+          <option value="15">كل ربع ساعة</option>
+          <option value="30">كل نص ساعة</option>
+        </select>
+        <svg class="select-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </span>
     </div>
     <p class="set-note"><button class="link-btn" id="dhikr-preview" type="button">جرّب الذكر دلوقتي</button></p>
 
@@ -337,6 +347,6 @@
 </div>
 
 <script src="push.js?v=1"></script>
-<script src="app.js?v=28"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>
