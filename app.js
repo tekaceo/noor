@@ -276,11 +276,12 @@
   var BEAD_ROT = -7;
   var BEAD_CX = 160, BEAD_CY = 166;
   var BEAD_LOOP = [
-    { a: [161, 40], c1: [188, 44], c2: [262, 112], b: [262, 196] },
-    { a: [262, 196], c1: [262, 246], c2: [220, 274], b: [161, 274] },
-    { a: [161, 274], c1: [102, 274], c2: [60, 246], b: [60, 196] },
-    { a: [60, 196], c1: [60, 112], c2: [134, 44], b: [161, 40] }
+    { a: [161, 40], c1: [176, 46], c2: [258, 108], b: [262, 200] },
+    { a: [262, 200], c1: [262, 250], c2: [216, 278], b: [161, 278] },
+    { a: [161, 278], c1: [106, 278], c2: [60, 250], b: [60, 200] },
+    { a: [60, 200], c1: [60, 108], c2: [146, 46], b: [161, 40] }
   ];
+  var BEAD_R = 9.7;
   var BEADS = { pts: [], cum: [0], total: 0, st: [], active: 0, bottom: [161, 274] };
 
   function rotPt(p) {
@@ -348,7 +349,7 @@
     });
     var inner = svgEl('g', { 'class': 'tbead-in' });
 
-    inner.appendChild(svgEl('circle', { r: 9, 'class': 'tbead-body' }));
+    inner.appendChild(svgEl('circle', { r: BEAD_R, 'class': 'tbead-body' }));
 
     var grain = svgEl('g', {
       'class': 'tbead-grain',
@@ -364,13 +365,13 @@
     grain.appendChild(svgEl('path', { d: 'M-10.4 1.6 C-3 0.2 3 3.6 10.4 2.2', 'class': 'tg-hi' }));
     inner.appendChild(grain);
 
-    inner.appendChild(svgEl('circle', { r: 7.7, 'class': 'tbead-bevel' }));
+    inner.appendChild(svgEl('circle', { r: BEAD_R - 1.3, 'class': 'tbead-bevel' }));
     inner.appendChild(svgEl('ellipse', {
       'class': 'tbead-spec',
       cx: -3, cy: -3.6, rx: 3.4, ry: 2.2,
       transform: 'rotate(-28 -3 -3.6)'
     }));
-    inner.appendChild(svgEl('circle', { r: 9, 'class': 'tbead-rim' }));
+    inner.appendChild(svgEl('circle', { r: BEAD_R, 'class': 'tbead-rim' }));
 
     g.appendChild(inner);
     return g;
@@ -414,7 +415,7 @@
       if (shadow) {
         shadow.appendChild(svgEl('ellipse', {
           cx: (p[0] + 1.8).toFixed(2), cy: (p[1] + 4.4).toFixed(2),
-          rx: 8.4, ry: 6.8
+          rx: 9.2, ry: 7.2
         }));
       }
     }
@@ -456,7 +457,7 @@
     }));
 
     var threads = [];
-    var spans = [-10.5, -6.6, -2.6, 1.2, 5, 9.4];
+    var spans = [-11.5, -7.6, -3.4, 0.6, 4.8, 8.8, 12.2];
     spans.forEach(function (dx, k) {
       var len = 22 + (k % 2 ? 2.5 : 0);
       threads.push('M' + (bx + dx * 0.32).toFixed(1) + ' ' + (by + 23).toFixed(1) +
