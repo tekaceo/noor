@@ -1110,7 +1110,33 @@ main::-webkit-scrollbar{display:none}
 .switch.is-on{border-color:rgba(216,182,120,.5);background:linear-gradient(180deg,rgba(216,182,120,.92),rgba(196,160,98,.92))}
 .switch.is-on .switch-knob{inset-inline-start:calc(100% - 25px);background:#12100B}
 .set-note{margin:8px 0 0;font-size:.74rem;line-height:1.75;color:var(--muted)}
+/* android app download — mobile only, deliberately quiet */
+.apk-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:14px;
+  padding:13px 0 2px;
+  border-top:1px solid var(--line);
+  text-decoration:none;
+  color:var(--muted);
+  -webkit-tap-highlight-color:transparent;
+}
+.apk-ico{
+  flex:0 0 auto;
+  width:26px;height:26px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  border:1px solid var(--line-strong);
+  color:var(--gold);
+}
+.apk-ico svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.apk-copy{display:flex;flex-direction:column;gap:1px}
+.apk-name{color:var(--ink-dim);font-size:.86rem}
+.apk-sub{font-size:.72rem;color:var(--muted)}
+
 @media (min-width:720px){
+  .apk-row{display:none}
   .sheet-backdrop{align-items:center}
   .sheet{border-radius:24px;border-bottom:1px solid var(--line);padding:22px;animation:none}
 }
