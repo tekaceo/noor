@@ -27,7 +27,7 @@
   document.documentElement.setAttribute('data-theme',t);
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body>
 
@@ -94,6 +94,15 @@
         <span class="missed-dot" aria-hidden="true"></span>
         <span id="missed-text"></span>
       </button>
+
+      <div class="card dua-card" id="dua-card" hidden>
+        <div class="dua-head">
+          <span class="dua-kicker" id="dua-kicker">دعاء</span>
+          <button class="ghost-btn dua-next" id="dua-next" type="button">دعاء تاني</button>
+        </div>
+        <p class="dua-body" id="dua-body"></p>
+        <p class="dua-src" id="dua-src"></p>
+      </div>
 
       <div class="quick">
         <a class="quick-card" href="#tasbih">
@@ -212,6 +221,25 @@
       <p class="adhkar-lead" id="adhkar-lead">اضغط على الذكر بعد كل مرة تقولها.</p>
 
       <div class="adhkar-list" id="adhkar-list"></div>
+
+      <div class="chapters-block" id="chapters-block">
+        <div class="chapters-head">
+          <h2 class="section-title">باقي الأقسام</h2>
+          <span class="chapters-count" id="chapters-count"></span>
+        </div>
+        <input class="chapter-search" id="chapter-filter" type="search" placeholder="دوّر على قسم: نوم، سفر، مرض…" aria-label="بحث في الأقسام">
+        <div class="chapter-grid" id="chapter-grid"></div>
+      </div>
+
+      <div class="chapter-reader" id="chapter-reader" hidden>
+        <button class="ghost-btn chapter-back" id="chapter-back" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          كل الأقسام
+        </button>
+        <h2 class="chapter-title" id="chapter-title"></h2>
+        <p class="chapter-sub" id="chapter-sub"></p>
+        <div class="chapter-items" id="chapter-items"></div>
+      </div>
 
       <p class="fine center">
         النصوص من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني،
@@ -347,6 +375,6 @@
 </div>
 
 <script src="push.js?v=1"></script>
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>

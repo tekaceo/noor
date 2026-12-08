@@ -545,6 +545,155 @@
   }
 
   /* ============================================================
+     DUA OF THE DAY  (بطاقة صغيرة في الرئيسية)
+     ============================================================ */
+  var DUAS = null;
+  var duaIdx = 0;
+
+  function dayIndex(n) {
+    var now = new Date();
+    var start = new Date(now.getFullYear(), 0, 0);
+    return Math.floor((now - start) / 864e5) % n;
+  }
+
+  function paintDua() {
+    if (!DUAS || !DUAS.length) return;
+    var d = DUAS[duaIdx % DUAS.length];
+    $('#dua-kicker').textContent = d.k ? 'دعاء ' + d.k : 'دعاء';
+    $('#dua-body').textContent = d.t;
+    $('#dua-src').textContent = d.r || 'حصن المسلم';
+    $('#dua-card').hidden = false;
+  }
+
+  function loadDuas() {
+    fetch('duas.json?v=31', { cache: 'force-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        DUAS = (j && j.duas) || [];
+        duaIdx = dayIndex(DUAS.length);
+        paintDua();
+      })
+      .catch(function () {});
+  }
+
+  /* ============================================================
+     ADHKAR CHAPTERS  (كل أبواب حصن المسلم)
+     ============================================================ */
+  var chIndex = null;
+  var CH_CACHE = {};
+
+  function loadChapterIndex() {
+    if (chIndex) return Promise.resolve(chIndex);
+    var cached = store.get('noor.chIndex', null);
+    return fetch('adhkar-index.json', { cache: 'force-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        chIndex = (j && j.chapters) || [];
+        store.set('noor.chIndex', chIndex);
+        return chIndex;
+      })
+      .catch(function () {
+        if (cached && cached.length) { chIndex = cached; return chIndex; }
+        throw new Error('no index');
+      });
+  }
+
+  function paintChapters(list) {
+    var box = $('#chapter-grid');
+    if (!box) return;
+    var q = ($('#chapter-filter').value || '').trim();
+    box.innerHTML = '';
+    var shown = 0;
+    list.forEach(function (ch) {
+      if (q && ch.t.indexOf(q) === -1) return;
+      shown++;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chapter-btn';
+      var ti = document.createElement('span');
+      ti.className = 'cb-title';
+      ti.textContent = ch.t;
+      var n = document.createElement('span');
+      n.className = 'cb-n';
+      n.textContent = ch.n;
+      b.appendChild(ti);
+      b.appendChild(n);
+      b.addEventListener('click', function () { openChapter(ch); });
+      box.appendChild(b);
+    });
+    if (!shown) box.innerHTML = '<p class="fine">مفيش قسم بالاسم ده.</p>';
+  }
+
+  function renderChapters() {
+    loadChapterIndex().then(function (list) {
+      $('#chapters-count').textContent = list.length + ' قسم';
+      paintChapters(list);
+    }).catch(function () {
+      $('#chapter-grid').innerHTML = '<p class="fine">تعذّر تحميل الأقسام. جرّب تاني بعد شوية.</p>';
+    });
+  }
+
+  function paintChapterItems(ch) {
+    var box = $('#chapter-items');
+    box.innerHTML = '';
+    (ch.items || []).forEach(function (it) {
+      var card = document.createElement('div');
+      card.className = 'adhkar-card is-static';
+      var text = document.createElement('span');
+      text.className = 'dh-text';
+      text.textContent = it[0];
+      var foot = document.createElement('span');
+      foot.className = 'dh-foot';
+      if (it[1] > 1) {
+        var badge = document.createElement('span');
+        badge.className = 'dh-badge';
+        badge.textContent = '× ' + it[1];
+        foot.appendChild(badge);
+      }
+      var ref = document.createElement('span');
+      ref.className = 'dh-ref';
+      ref.textContent = it[2] || '';
+      foot.appendChild(ref);
+      card.appendChild(text);
+      card.appendChild(foot);
+      box.appendChild(card);
+    });
+  }
+
+  function openChapter(ch) {
+    $('#view-adhkar').classList.add('is-chapter');
+    $('#chapters-block').hidden = true;
+    $('#chapter-reader').hidden = false;
+    $('#chapter-title').textContent = ch.t;
+    $('#chapter-sub').textContent = 'من حصن المسلم · ' + ch.n + ' ذكر';
+    var box = $('#chapter-items');
+    var main = document.getElementById('main');
+    if (main) main.scrollTop = 0;
+    if (CH_CACHE[ch.s]) { paintChapterItems(CH_CACHE[ch.s]); return; }
+    var saved = store.get('noor.ch.' + ch.s, null);
+    if (saved && saved.items) { CH_CACHE[ch.s] = saved; paintChapterItems(saved); return; }
+    box.innerHTML = '<p class="fine">جارٍ التحميل…</p>';
+    fetch('adhkar/' + ch.s + '.json', { cache: 'force-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        CH_CACHE[ch.s] = data;
+        store.set('noor.ch.' + ch.s, data);
+        paintChapterItems(data);
+      })
+      .catch(function () {
+        box.innerHTML = '<p class="fine">تعذّر تحميل القسم. جرّب تاني.</p>';
+      });
+  }
+
+  function closeChapter() {
+    $('#view-adhkar').classList.remove('is-chapter');
+    $('#chapter-reader').hidden = true;
+    $('#chapters-block').hidden = false;
+    var main = document.getElementById('main');
+    if (main) main.scrollTop = 0;
+  }
+
+  /* ============================================================
      RAMADAN
      ============================================================ */
   var RAMADAN_START = new Date('2027-02-08T00:00:00+02:00');
@@ -1059,6 +1208,8 @@
   renderTasbih();
   renderSalah();
   loadPrayer();
+  loadDuas();
+  renderChapters();
   renderRamadan();
   setInterval(function () { tick(); checkPrayerNotify(); renderMissed(); }, 1000);
   setInterval(renderRamadan, 1000);
@@ -1076,6 +1227,20 @@
   });
 
   $('#missed-line').addEventListener('click', function () { setView('salah'); });
+
+  $('#dua-next').addEventListener('click', function () {
+    if (!DUAS || DUAS.length < 2) return;
+    var next = Math.floor(Math.random() * DUAS.length);
+    if (next === duaIdx % DUAS.length) next = (next + 1) % DUAS.length;
+    duaIdx = next;
+    paintDua();
+    buzz(6);
+  });
+
+  $('#chapter-filter').addEventListener('input', function () {
+    if (chIndex) paintChapters(chIndex);
+  });
+  $('#chapter-back').addEventListener('click', closeChapter);
   $('#settings-btn').addEventListener('click', function () { openSettings(true); });
   $('#settings-close').addEventListener('click', function () { openSettings(false); });
   $('#settings-sheet').addEventListener('click', function (e) { if (e.target === this) openSettings(false); });

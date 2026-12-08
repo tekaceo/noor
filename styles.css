@@ -1110,6 +1110,97 @@ main::-webkit-scrollbar{display:none}
 .switch.is-on{border-color:rgba(216,182,120,.5);background:linear-gradient(180deg,rgba(216,182,120,.92),rgba(196,160,98,.92))}
 .switch.is-on .switch-knob{inset-inline-start:calc(100% - 25px);background:#12100B}
 .set-note{margin:8px 0 0;font-size:.74rem;line-height:1.75;color:var(--muted)}
+/* home dua card */
+.dua-card{padding:20px 22px 18px;margin:0 0 14px}
+.dua-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.dua-kicker{font-size:.72rem;letter-spacing:.02em;color:var(--gold);font-weight:500}
+.dua-next{font-size:.76rem;padding:7px 14px}
+.dua-body{
+  margin:0;
+  font-family:var(--naskh);
+  font-size:1.06rem;
+  line-height:2.1;
+  color:var(--ink);
+}
+.dua-src{margin:10px 0 0;font-size:.72rem;line-height:1.7;color:var(--muted)}
+
+/* adhkar chapters */
+.section-title{
+  font-family:var(--display);
+  font-size:1.02rem;
+  font-weight:500;
+  margin:0;
+  color:var(--ink);
+}
+.chapters-block{margin:34px 0 0}
+.chapters-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.chapters-count{font-size:.74rem;color:var(--muted)}
+.chapter-search{
+  width:100%;
+  padding:11px 15px;
+  border-radius:var(--r-md);
+  border:1px solid var(--line);
+  background:var(--wash-0);
+  color:var(--ink);
+  font-family:var(--ui);
+  font-size:.86rem;
+  outline:none;
+  margin-bottom:12px;
+  transition:border-color .3s var(--ease),background .3s var(--ease);
+}
+.chapter-search::placeholder{color:var(--muted)}
+.chapter-search:focus{border-color:rgba(216,182,120,.5);background:var(--wash-1)}
+[data-theme="light"] .chapter-search:focus{border-color:rgba(176,132,52,.55)}
+.chapter-grid{display:flex;flex-direction:column;gap:8px}
+.chapter-btn{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  width:100%;
+  padding:14px 16px;
+  border-radius:var(--r-md);
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink);
+  font-family:var(--ui);
+  font-size:.9rem;
+  text-align:right;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .3s var(--ease),background .3s var(--ease),transform .2s var(--ease);
+}
+.chapter-btn:hover{border-color:var(--line-strong);background:var(--wash-1)}
+.chapter-btn:active{transform:scale(.995)}
+.cb-title{flex:1}
+.cb-n{
+  flex:0 0 auto;
+  min-width:26px;
+  padding:2px 8px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  color:var(--muted);
+  font-size:.72rem;
+  text-align:center;
+}
+.chapter-reader{margin:26px 0 0}
+.chapter-back{margin-bottom:16px}
+.chapter-title{
+  font-family:var(--display);
+  font-size:1.34rem;
+  font-weight:500;
+  line-height:1.9;
+  margin:0 0 4px;
+  padding-top:.2em;
+}
+.chapter-sub{margin:0 0 16px;font-size:.76rem;color:var(--muted)}
+.chapter-items{display:flex;flex-direction:column;gap:12px}
+.adhkar-card.is-static{cursor:default}
+#view-adhkar.is-chapter .segment,
+#view-adhkar.is-chapter .progress-row,
+#view-adhkar.is-chapter .adhkar-lead,
+#view-adhkar.is-chapter .adhkar-list{display:none}
+
 /* dhikr period select */
 .select-wrap{position:relative;flex:0 0 auto;display:inline-flex;align-items:center}
 .select{
