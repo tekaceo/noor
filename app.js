@@ -1265,11 +1265,14 @@
     return key === 'prayer' ? !!store.get(NOTIFY_KEY, false) : dhikrOn;
   }
   function prefEvery() {
-    if (pushActive()) return pushState().every || dhikrEvery;
+    if (pushActive()) {
+      var e = parseFloat(pushState().every);
+      if (e >= 0.5) return e;
+    }
     return dhikrEvery;
   }
   function everyLabel(n) {
-    var map = { 1: 'دقيقة', 5: '5 دقايق', 6: '6 دقايق', 7: '7 دقايق', 10: '10 دقايق', 15: 'ربع ساعة', 30: 'نص ساعة' };
+    var map = { 0.5: '٣٠ ثانية', 1: 'دقيقة', 2: 'دقيقتين', 3: '٣ دقائق', 5: '٥ دقائق', 10: '١٠ دقائق', 15: 'ربع ساعة' };
     return map[n] || (n + ' دقيقة');
   }
 
@@ -1279,7 +1282,7 @@
       var st = pushState();
       if (st.prayer && st.adhkar) return 'الإشعارات شغالة من السيرفر — بتوصل حتى والتطبيق مقفول.';
       if (!st.prayer && !st.adhkar) return 'مفيش إشعارات متبعتة دلوقتي — الاتنين مقفولين.';
-      return st.prayer ? 'تنبيه الصلاة بس هو اللي بيوصل.' : 'ذكر ربع الساعة بس هو اللي بيوصل.';
+      return st.prayer ? 'تنبيه الصلاة بس هو اللي بيوصل.' : 'إشعار الذكر بس هو اللي بيوصل.';
     }
     if (p && p.isIOS() && !p.isStandalone()) {
       return 'على الآيفون الإشعار مش هيوصل غير لما تضيف نور على الشاشة الرئيسية، وتفتحه من الأيقونة، وتدوس على المفتاح.';
@@ -1408,7 +1411,8 @@
     'لا إله إلا أنت سبحانك إني كنت من الظالمين'
   ];
   var dhikrOn = store.get('noor.dhikrOn', true) !== false;
-  var dhikrEvery = parseInt(store.get('noor.dhikrEvery', 15), 10) || 15;
+  var dhikrEvery = parseFloat(store.get('noor.dhikrEvery', 15));
+  if (!(dhikrEvery >= 0)) dhikrEvery = 15;
   var dhikrTimer = null;
   var dhikrLast = -1;
   var dhikrHide = null;
@@ -1432,7 +1436,7 @@
   function scheduleDhikr() {
     if (dhikrTimer) { clearTimeout(dhikrTimer); dhikrTimer = null; }
     if (!dhikrOn || pushActive()) return;
-    var ms = Math.max(1, prefEvery()) * 60000;
+    var ms = Math.max(0.5, prefEvery()) * 60000;
     dhikrTimer = setTimeout(function () { showDhikr(); scheduleDhikr(); }, ms);
   }
 
@@ -1575,7 +1579,7 @@
   $('#notify-toggle').addEventListener('click', askNotify);
 
   $('#dhikr-every').addEventListener('change', function () {
-    var v = parseInt(this.value, 10);
+    var v = parseFloat(this.value);
     if (isNaN(v) || v < 0) v = 0;
     var on = v > 0;
     if (on) { dhikrEvery = v; store.set('noor.dhikrEvery', dhikrEvery); }

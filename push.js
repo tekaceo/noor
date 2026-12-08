@@ -8,7 +8,7 @@
   var WORKER = 'https://noor-push.tekadev.workers.dev';
   var VAPID_PUBLIC = 'BGT2-Tix2Ua_rYLEgKMB9oQBAAvEb3dIiplMwBb1FtHs8HEsaTnYNdC9QMr9udZZSzJvxxvPhEvnBnJhOIYevYk';
   var STORE_KEY = 'noor.push';
-  var EVERY_OPTIONS = [1, 5, 6, 7, 10, 15, 30, 60];
+  var EVERY_OPTIONS = [0.5, 1, 2, 3, 5, 10, 15];
   var DEFAULT_PREFS = { prayer: true, adhkar: true, adhkarEveryMinutes: 15 };
 
   function b64urlToBytes(s) {
@@ -64,7 +64,10 @@
       tz: 'Africa/Cairo',
       city: 'Cairo'
     }).then(function (res) {
-      saveState({ endpoint: json.endpoint, prefs: (res && res.prefs) || p, at: Date.now() });
+      /* السيرفر بيرفع أقل مدة لدقيقة، بس بنحتفظ باختيار المستخدم عشان المؤقّت المحلي يمشي على ٣٠ ثانية */
+      var keep = Object.assign({}, (res && res.prefs) || p);
+      if (p && typeof p.adhkarEveryMinutes === 'number') keep.adhkarEveryMinutes = p.adhkarEveryMinutes;
+      saveState({ endpoint: json.endpoint, prefs: keep, at: Date.now() });
       return res;
     });
   }
@@ -125,9 +128,10 @@
   function render(el) {
     if (!el) return;
     var p = prefs();
+    var LABELS = { 0.5: 'كل ٣٠ ثانية', 1: 'كل دقيقة', 2: 'كل دقيقتين', 3: 'كل ٣ دقائق', 5: 'كل ٥ دقائق', 10: 'كل ١٠ دقائق', 15: 'كل ربع ساعة' };
     var opts = EVERY_OPTIONS.map(function (n) {
       return '<option value="' + n + '"' + (n === p.adhkarEveryMinutes ? ' selected' : '') + '>' +
-        (n === 1 ? 'كل دقيقة' : 'كل ' + n + ' دقايق') + '</option>';
+        (LABELS[n] || ('كل ' + n + ' دقيقة')) + '</option>';
     }).join('');
 
     el.innerHTML =
