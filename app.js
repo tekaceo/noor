@@ -1459,6 +1459,10 @@
     return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
+  function isAndroid() {
+    return /Android/i.test(navigator.userAgent || '');
+  }
+
   function installHintText() {
     var ua = navigator.userAgent || '';
     if (isInAppBrowser()) return 'أنت فاتح اللينك جوه تطبيق تاني. افتحه في كروم أو سفاري الأول، وبعدها ثبّته من هناك.';
@@ -1470,6 +1474,12 @@
   function renderInstall() {
     var row = $('#install-row'), btn = $('#install-btn'), hint = $('#install-hint');
     if (!row) return;
+    /* على الأندرويد زرار الـ APK هو طريق التثبيت، فمش بنكرر نفس الكلام مرتين */
+    if (isAndroid()) {
+      row.hidden = true;
+      if (hint) hint.hidden = true;
+      return;
+    }
     row.hidden = false;
     if (isStandalone()) {
       if (btn) btn.hidden = true;
