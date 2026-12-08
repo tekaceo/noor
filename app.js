@@ -31,7 +31,7 @@
   /* ============================================================
      ROUTER
      ============================================================ */
-  var VIEWS = ['home', 'tasbih', 'adhkar', 'ramadan'];
+  var VIEWS = ['home', 'salah', 'tasbih', 'adhkar', 'ramadan'];
   var current = 'home';
 
   function setView(name, opts) {
@@ -137,6 +137,11 @@
 
   function tick() {
     var now = new Date();
+    if (sstate.date !== todayKey()) {
+      sstate = { date: todayKey(), done: {} };
+      saveSalah();
+      renderSalah();
+    }
     var n = nextPrayer(now);
     if (!n) return;
     var diff = Math.max(0, n.at - now);
@@ -164,6 +169,7 @@
       prayer.hijri = hijri;
       renderGrid(today);
       renderHijri(hijri);
+      renderSalah();
       tick();
     }
 
@@ -432,7 +438,7 @@
   });
   $('#view-adhkar .progress-row').appendChild(resetAdhBtn);
 
-  fetch('adhkar.json?v=6', { cache: 'force-cache' })
+  fetch('adhkar.json?v=7', { cache: 'force-cache' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       ADH.data = j;
@@ -441,6 +447,49 @@
     .catch(function () {
       $('#adhkar-list').innerHTML = '<p class="fine">تعذّر تحميل الأذكار. أعد تحميل الصفحة.</p>';
     });
+
+
+  /* ============================================================
+     SALAH TRACKER  (per-day checkmarks)
+     ============================================================ */
+  var SALAH = [['Fajr', 'الفجر'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
+  var sstate = store.get('noor.salah', null);
+  if (!sstate || sstate.date !== todayKey() || !sstate.done) sstate = { date: todayKey(), done: {} };
+
+  function saveSalah() { store.set('noor.salah', sstate); }
+
+  function renderSalah() {
+    var box = $('#salah-list');
+    if (!box) return;
+    box.innerHTML = '';
+    var times = prayer.today || {};
+    var done = 0;
+    SALAH.forEach(function (p) {
+      var k = p[0], label = p[1];
+      var on = !!sstate.done[k];
+      if (on) done++;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'salah-row' + (on ? ' is-done' : '');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.setAttribute('aria-label', label + (on ? ' — مصلّاة' : ' — لم تُصلَّ بعد'));
+      b.innerHTML = '<span class="salah-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></span>' +
+        '<span class="salah-name">' + label + '</span>' +
+        '<span class="salah-time">' + (times[k] ? times[k].slice(0, 5) : '—') + '</span>';
+      b.addEventListener('click', function () {
+        if (sstate.done[k]) { delete sstate.done[k]; buzz(6); }
+        else { sstate.done[k] = 1; buzz(12); }
+        saveSalah();
+        renderSalah();
+      });
+      box.appendChild(b);
+    });
+    var total = SALAH.length;
+    $('#salah-count').textContent = done + ' / ' + total;
+    $('#salah-bar').style.width = (done / total) * 100 + '%';
+    $('#salah-hint').textContent = done === total ? 'كمّلت صلوات اليوم — تقبّل الله'
+      : (done ? 'فاضل ' + (total - done) + ' من ٥' : 'ابدأ بالفجر');
+  }
 
   /* ============================================================
      RAMADAN
@@ -477,6 +526,7 @@
      ============================================================ */
   renderPills();
   renderTasbih();
+  renderSalah();
   loadPrayer();
   renderRamadan();
   setInterval(tick, 1000);
