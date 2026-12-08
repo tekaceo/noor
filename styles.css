@@ -928,7 +928,8 @@ main{position:relative;z-index:1}
     var(--dial-shadow);
 }
 [data-theme="light"] .ring-fill{filter:drop-shadow(0 0 6px rgba(168,124,44,.35))}
-[data-theme="light"] .adhkar-card.is-done{background:rgba(176,132,52,.055);border-color:rgba(176,132,52,.22)}
+[data-theme="light"] .adhkar-card.is-done{opacity:.68;background:rgba(176,132,52,.055);border-color:rgba(176,132,52,.22)}
+[data-theme="light"] .adhkar-card.is-done .dh-text{color:var(--ink-dim)}
 [data-theme="light"] .salah-row.is-done{background:linear-gradient(180deg,rgba(176,132,52,.16),rgba(176,132,52,.05))}
 [data-theme="light"] .dua{
   background:
