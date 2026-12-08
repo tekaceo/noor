@@ -439,7 +439,7 @@
   });
   $('#view-adhkar .progress-row').appendChild(resetAdhBtn);
 
-  fetch('adhkar.json?v=16', { cache: 'force-cache' })
+  fetch('adhkar.json?v=17', { cache: 'force-cache' })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       ADH.data = j;
@@ -901,6 +901,11 @@
       clearTimeout(dhikrHide);
       $('#dhikr-toast').classList.remove('is-on');
     }
+  });
+
+  $('#dhikr-preview').addEventListener('click', function () {
+    openSettings(false);
+    setTimeout(function () { showDhikr(true); }, 280);
   });
 
   document.addEventListener('noor:dhikr', function () { showDhikr(true); });

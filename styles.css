@@ -1096,3 +1096,16 @@ main{position:relative;z-index:1}
 }
 .install-btn:hover{filter:brightness(1.06)}
 .install-btn:active{transform:scale(.97)}
+
+.link-btn{
+  background:none;
+  border:0;
+  padding:2px 0;
+  color:var(--gold);
+  font-family:var(--ui);
+  font-size:.78rem;
+  text-decoration:underline;
+  text-underline-offset:4px;
+  cursor:pointer;
+}
+.link-btn:hover{color:var(--gold-bright)}
