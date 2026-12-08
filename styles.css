@@ -1975,6 +1975,11 @@ main::-webkit-scrollbar{display:none}
   stroke-width:.7;
 }
 .tbead-spec{fill:url(#specG)}
+.tbead-shade{fill:#221206;opacity:.26}
+.tbeads-aura{opacity:.14}
+.aura-stop{stop-color:var(--gold)}
+[data-theme="cream"] .tbeads-aura,
+[data-theme="rose"] .tbeads-aura{opacity:.1}
 .tbead-bevel{
   fill:none;
   stroke:#FFD9A6;
@@ -1983,9 +1988,9 @@ main::-webkit-scrollbar{display:none}
 }
 .tbead-rim{
   fill:none;
-  stroke:#432508;
-  stroke-opacity:.5;
-  stroke-width:.9;
+  stroke:#3A1F06;
+  stroke-opacity:.55;
+  stroke-width:1;
   transition:stroke .35s var(--ease),stroke-opacity .35s var(--ease);
 }
 .tbead.is-done .tbead-rim{
@@ -1993,7 +1998,7 @@ main::-webkit-scrollbar{display:none}
   stroke-opacity:.9;
 }
 .tbead.is-active .tbead-in{
-  transform:translate(var(--lx,0px),var(--ly,0px)) scale(1.17);
+  transform:translate(var(--lx,0px),var(--ly,0px)) scale(1.2);
 }
 .tbead.is-active .tbead-body{filter:drop-shadow(0 0 7px var(--bead-glow))}
 .tbead.is-active .tbead-rim{

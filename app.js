@@ -350,7 +350,11 @@
     });
     var inner = svgEl('g', { 'class': 'tbead-in' });
 
-    inner.appendChild(svgEl('circle', { r: BEAD_R, 'class': 'tbead-body' }));
+    var variant = i % 7;
+    inner.appendChild(svgEl('circle', {
+      r: BEAD_R, 'class': 'tbead-body',
+      fill: 'url(#' + (variant === 3 ? 'woodG2' : variant === 4 ? 'woodG3' : 'woodG') + ')'
+    }));
 
     var grain = svgEl('g', {
       'class': 'tbead-grain',
@@ -366,6 +370,9 @@
     grain.appendChild(svgEl('path', { d: 'M-10.4 1.6 C-3 0.2 3 3.6 10.4 2.2', 'class': 'tg-hi' }));
     inner.appendChild(grain);
 
+    inner.appendChild(svgEl('ellipse', {
+      'class': 'tbead-shade', cx: 1.4, cy: 5.6, rx: 6.4, ry: 3.6
+    }));
     inner.appendChild(svgEl('circle', { r: BEAD_R - 1.3, 'class': 'tbead-bevel' }));
     inner.appendChild(svgEl('ellipse', {
       'class': 'tbead-spec',

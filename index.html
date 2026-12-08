@@ -37,7 +37,7 @@
   if(t==='cream'||t==='rose') r.className+=' is-light';
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=46">
+<link rel="stylesheet" href="styles.css?v=47">
 </head>
 <body>
 
@@ -209,6 +209,27 @@
               <stop offset="86%" stop-color="#5F3B19"/>
               <stop offset="100%" stop-color="#40250E"/>
             </radialGradient>
+            <radialGradient id="woodG2" cx="35%" cy="24%" r="82%">
+              <stop offset="0%" stop-color="#E7C098"/>
+              <stop offset="14%" stop-color="#B98A57"/>
+              <stop offset="40%" stop-color="#8C6136"/>
+              <stop offset="64%" stop-color="#67401F"/>
+              <stop offset="86%" stop-color="#42270F"/>
+              <stop offset="100%" stop-color="#2A1806"/>
+            </radialGradient>
+            <radialGradient id="woodG3" cx="35%" cy="24%" r="82%">
+              <stop offset="0%" stop-color="#FFE4BE"/>
+              <stop offset="14%" stop-color="#DDB07A"/>
+              <stop offset="40%" stop-color="#B8874F"/>
+              <stop offset="64%" stop-color="#8E6232"/>
+              <stop offset="86%" stop-color="#61401C"/>
+              <stop offset="100%" stop-color="#422910"/>
+            </radialGradient>
+            <radialGradient id="auraG" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" class="aura-stop" stop-color="#D8B678" stop-opacity=".5"/>
+              <stop offset="55%" class="aura-stop" stop-color="#D8B678" stop-opacity=".16"/>
+              <stop offset="100%" class="aura-stop" stop-color="#D8B678" stop-opacity="0"/>
+            </radialGradient>
             <radialGradient id="specG" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#FFF9EF" stop-opacity=".92"/>
               <stop offset="55%" stop-color="#FFF3DE" stop-opacity=".22"/>
@@ -219,6 +240,7 @@
               <feGaussianBlur stdDeviation="2.6"/>
             </filter>
           </defs>
+          <circle class="tbeads-aura" cx="160" cy="172" r="148" fill="url(#auraG)"/>
           <path class="tbeads-string" id="tbeads-strand"/>
           <g id="tbeads-shadow" class="tbeads-shadow" filter="url(#beadShadowF)"></g>
           <g id="tbeads-g"></g>
@@ -531,6 +553,6 @@
 </div>
 
 <script src="push.js?v=3"></script>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 </body>
 </html>
