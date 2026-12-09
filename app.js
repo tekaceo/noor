@@ -1661,19 +1661,38 @@
     return 'الإشعارات بتتبعت بس والموقع مفتوح — المتصفحات مش بتسمح لموقع ثابت يبعت إشعار وهو مقفول.';
   }
 
-  /* رقم نسخة الـAPK في مكان واحد — بيتحدّث مع كل بناء جديد */
-  var APK_VERSION = '1.12';
-  var APK_SIZE_MB = '1.2';
+  /* رقم نسخة الـAPK مكتوب بالإيد هنا كاحتياطي فقط (لما النت مقطوع أو جوه التطبيق).
+     الرقم الحقيقي اللي الناس بتشوفه جاي من apk.json، والملف ده بيتولّد من الـAPK
+     نفسه وقت النشر، فمستحيل يختلف عن الملف المنشور. */
+  var APK_FALLBACK = { version: '1.13', sizeMb: '1.2' };
 
-  function renderApkMeta() {
+  function apkSizeMb(bytes) {
+    var n = Number(bytes);
+    if (!n || n < 1024) return APK_FALLBACK.sizeMb;
+    return (n / 1048576).toFixed(1);
+  }
+
+  function paintApkMeta(version, sizeMb) {
     var row = $('#apk-row'), sub = $('#apk-sub');
     if (sub) {
-      sub.innerHTML = 'نسخة الأندرويد <bdi>' + APK_VERSION + '</bdi> &#183; الحجم <bdi>' + APK_SIZE_MB + '</bdi> م.ب';
+      sub.innerHTML = 'نسخة الأندرويد <bdi>' + version + '</bdi> &#183; الحجم <bdi>' + sizeMb + '</bdi> م.ب';
     }
     if (row) {
-      row.setAttribute('href', 'noor.apk?v=' + encodeURIComponent(APK_VERSION));
+      row.setAttribute('href', 'noor.apk?v=' + encodeURIComponent(version));
       row.setAttribute('download', 'noor.apk');
     }
+  }
+
+  function renderApkMeta() {
+    paintApkMeta(APK_FALLBACK.version, APK_FALLBACK.sizeMb);
+    if (!window.fetch) return;
+    fetch('apk.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        if (!m || !m.versionName) return;
+        paintApkMeta(String(m.versionName), apkSizeMb(m.sizeBytes));
+      })
+      .catch(function () {});
   }
 
   function renderNotify() {

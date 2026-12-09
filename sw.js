@@ -1,7 +1,7 @@
 /* نور — service worker
    النهج: التنقّل network-first (عشان أي نسخة جديدة تظهر فورًا)، الأصول cache-first
    مع تحديث في الخلفية، ونداء مواقيت الصلاة network-first مع الرجوع لآخر رد محفوظ. */
-var CACHE = 'noor-runtime-v5';
+var CACHE = 'noor-runtime-v6';
 var SHELL = [
   './',
   'index.html',
@@ -65,6 +65,20 @@ self.addEventListener('fetch', function (e) {
         return caches.match('index.html').then(function (r) {
           return r || caches.match('./') || caches.match('index.html');
         });
+      })
+    );
+    return;
+  }
+
+  /* ملف نسخة الـAPK: الشبكة الأول دايمًا، عشان الرقم اللي على الصفحة يطابق الملف المنشور */
+  if (url.pathname.indexOf('apk.json') !== -1) {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put('apk.json', copy); });
+        return res;
+      }).catch(function () {
+        return caches.match('apk.json').then(function (r) { return r || Response.error(); });
       })
     );
     return;
