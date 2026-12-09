@@ -26,6 +26,14 @@
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   /* المواقيت بتيجي من السيرفر 24 ساعة، وبتتعرض 12 ساعة بـ ص/م */
+  /* ---- أرقام لاتينية في كل حاجة بتتعرض: مصدر واحد لكل رقم في الواجهة ---- */
+  var AR_D = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+  function num(v) {
+    return String(v).replace(/[\u0660-\u0669]/g, function (c) { return String(AR_D.indexOf(c)); });
+  }
+  /* نطاق أرقام جوّه نص عربي بيتعزل LTR عشان ما ينعكسش: 13\u201315 مش 15\u201313 */
+  function numRange(a, b) { return '<bdi dir="ltr">' + num(a) + '\u2013' + num(b) + '</bdi>'; }
+
   function to12(hm) {
     var m = /^(\d{1,2}):(\d{2})/.exec(String(hm || ''));
     if (!m) return '—';
@@ -115,10 +123,37 @@
 
   function renderHijri(hijri) {
     var el = $('#hijri-date');
-    if (!hijri) { el.textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); return; }
+    if (!hijri) { el.textContent = new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); return; }
     var wd = (hijri.weekday && hijri.weekday.ar) ? hijri.weekday.ar : '';
     var mo = (hijri.month && hijri.month.ar) ? hijri.month.ar : '';
-    el.textContent = [wd, hijri.day + ' ' + mo + ' ' + hijri.year + ' هـ'].filter(Boolean).join(' · ');
+    el.textContent = [wd, num(hijri.day) + ' ' + mo + ' ' + num(hijri.year) + ' هـ'].filter(Boolean).join(' · ');
+  }
+
+  /* جمع عربي صح: 1 مفرد، 2 مثنى، 3-10 جمع، 11+ مفرد */
+  function arUnit(n, one, two, few) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return few;
+    return one;
+  }
+
+  function renderGridSkeleton() {
+    var grid = $('#prayer-grid');
+    if (!grid) return;
+    var cell = '<li class="prayer-item">' +
+      '<span class="skeleton" style="width:34px;height:9px"></span>' +
+      '<span class="skeleton" style="width:44px;height:14px;margin-top:9px"></span></li>';
+    var html = '';
+    for (var i = 0; i < 6; i++) html += cell;
+    grid.innerHTML = html;
+  }
+
+  function renderGridError() {
+    var grid = $('#prayer-grid');
+    if (!grid) return;
+    grid.innerHTML = '<li class="grid-state">' +
+      '<span>تعذّر جلب المواقيت. اتأكد من الاتصال وجرّب تاني.</span>' +
+      '<button type="button" id="prayer-retry">جرّب تاني</button></li>';
   }
 
   function renderGrid(timings) {
@@ -164,7 +199,9 @@
     $('#next-name').textContent = 'صلاة ' + NAMES[n.key];
     $('#next-time').textContent = to12(pad(n.at.getHours()) + ':' + pad(n.at.getMinutes()));
     $('#next-countdown').textContent = 'بعد ' +
-      (h ? h + ' ساعة و' : '') + m + ' دقيقة' + (h ? '' : ' و' + s + ' ثانية');
+      (h ? h + ' ' + arUnit(h, 'ساعة', 'ساعتين', 'ساعات') + ' و' : '') +
+      m + ' ' + arUnit(m, 'دقيقة', 'دقيقتين', 'دقائق') +
+      (h ? '' : ' و' + s + ' ' + arUnit(s, 'ثانية', 'ثانيتين', 'ثواني'));
     $$('.prayer-item').forEach(function (li) {
       li.classList.toggle('is-next', li.dataset.key === n.key);
     });
@@ -189,12 +226,12 @@
     }
 
     if (cached && cached.today) { apply(cached.today, cached.hijri); }
-    else { $('#next-countdown').textContent = 'جارٍ جلب المواقيت…'; }
+    else { $('#next-countdown').textContent = 'جارٍ جلب المواقيت…'; renderGridSkeleton(); }
 
     Promise.all([fetchDay(now, loc), fetchDay(new Date(now.getTime() + 864e5), loc)]).then(function (res) {
       var today = res[0], tom = res[1];
       if (!today) {
-        if (!cached) $('#next-countdown').textContent = 'تعذّر جلب المواقيت — تحقّق من الاتصال';
+        if (!cached) { $('#next-countdown').textContent = 'تعذّر جلب المواقيت — تحقّق من الاتصال'; renderGridError(); }
         return;
       }
       prayer.tomorrow = tom ? tom.timings : null;
@@ -202,6 +239,13 @@
       store.set(key, { today: today.timings, hijri: today.date ? today.date.hijri : null });
     });
   }
+
+  $('#prayer-grid').addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#prayer-retry') : null;
+    if (!b) return;
+    renderGridSkeleton();
+    loadPrayer();
+  });
 
   $('#locate-btn').addEventListener('click', function () {
     var btn = this;
@@ -555,7 +599,13 @@
     renderBeads(inRound, d.target);
     renderStar(inRound, d.target);
     $('#tasbih-count').textContent = rec.c;
-    $('#tasbih-target').textContent = 'من ' + d.target;
+    var resetBtn = $('#reset-btn');
+    if (resetBtn) {
+      var nothing = rec.c === 0;
+      resetBtn.disabled = nothing;
+      resetBtn.setAttribute('aria-disabled', nothing ? 'true' : 'false');
+    }
+    $('#tasbih-target').textContent = 'من ' + num(d.target);
     $('#ring-fill').style.strokeDashoffset = String(RING_LEN - (inRound / d.target) * RING_LEN);
     $('#tasbih-btn').classList.toggle('is-full', rec.c > 0 && inRound === 0);
     var tapHint = tmode === 'star' ? 'اضغط النجمة للعدّ'
@@ -564,9 +614,9 @@
       : (inRound === 0 ? 'تمّت الدورة — تابع' : 'اضغط بعد كل مرة');
     var roundsBox = $('#rounds-box');
     roundsBox.hidden = rec.r < 1;
-    $('#rounds-num').textContent = rec.r;
+    $('#rounds-num').textContent = num(rec.r);
     var q = $('#quick-tasbih');
-    if (q) q.textContent = rec.c;
+    if (q) q.textContent = num(rec.c);
   }
 
   var lastTapAt = 0;
@@ -694,10 +744,10 @@
     var list = ADH.data[ADH.period] || [];
     var done = list.filter(function (_, i) { return adhDone(ADH.period, i); }).length;
     $('#adhkar-progress-bar').style.width = (list.length ? (done / list.length) * 100 : 0) + '%';
-    $('#adhkar-progress-txt').textContent = done + ' / ' + list.length;
+    $('#adhkar-progress-txt').textContent = num(done) + ' / ' + num(list.length);
     var q = $('#quick-adhkar');
     if (q) {
-      q.textContent = done + '/' + list.length;
+      q.textContent = num(done) + '/' + num(list.length);
       var lbl = document.querySelector('.quick-card[href="#adhkar"] .quick-k');
       if (lbl) lbl.textContent = ADH.period === 'morning' ? 'أذكار الصباح' : 'أذكار المساء';
     }
@@ -842,10 +892,10 @@
       box.appendChild(b);
     });
     var total = SALAH.length;
-    $('#salah-count').textContent = done + ' / ' + total;
+    $('#salah-count').textContent = num(done) + ' / ' + num(total);
     $('#salah-bar').style.width = (done / total) * 100 + '%';
     $('#salah-hint').textContent = done === total ? 'كمّلت صلوات اليوم — تقبّل الله'
-      : (done ? 'فاضل ' + (total - done) + ' من ٥' : 'ابدأ بالفجر');
+      : (done ? 'فاضل ' + (total - done) + ' من 5' : 'ابدأ بالفجر');
     renderMissed();
   }
 
@@ -1016,7 +1066,12 @@
     if (CH_CACHE[ch.s]) { paintChapterItems(CH_CACHE[ch.s]); focusItem(idx); return; }
     var saved = store.get('noor.ch.' + ch.s, null);
     if (saved && saved.items) { CH_CACHE[ch.s] = saved; paintChapterItems(saved); focusItem(idx); return; }
-    box.innerHTML = '<p class="fine">جارٍ التحميل…</p>';
+    box.innerHTML = '<div class="sk-card"><span class="skeleton" style="width:70%;height:11px"></span>' +
+      '<span class="skeleton" style="width:100%;height:13px"></span>' +
+      '<span class="skeleton" style="width:86%;height:13px"></span>' +
+      '<span class="skeleton" style="width:38%;height:11px;margin-top:4px"></span></div>' +
+      '<div class="sk-card" style="margin-top:12px"><span class="skeleton" style="width:58%;height:11px"></span>' +
+      '<span class="skeleton" style="width:94%;height:13px"></span></div>';
     fetch('adhkar/' + ch.s + '.json', { cache: 'force-cache' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -1131,9 +1186,36 @@
     var q = rawQ.trim();
     var total = hits.length + chHits.length;
 
+    if (!total) {
+      box.innerHTML = '';
+      var empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4-4"/></svg>';
+      var et = document.createElement('p');
+      et.className = 'empty-title';
+      et.textContent = 'مفيش نتائج لـ «' + q + '»';
+      var es = document.createElement('p');
+      es.className = 'empty-sub';
+      es.textContent = 'جرّب كلمة أقصر، أو ابدأ من قسم جاهز';
+      var ec = document.createElement('div');
+      ec.className = 'empty-chips';
+      [['morning', 'صباح'], ['evening', 'مساء'], ['ch-28', 'نوم'], ['q:سفر', 'سفر']].forEach(function (pair) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-chip', pair[0]);
+        b.textContent = pair[1];
+        ec.appendChild(b);
+      });
+      empty.appendChild(et);
+      empty.appendChild(es);
+      empty.appendChild(ec);
+      box.appendChild(empty);
+      return;
+    }
+
     var head = document.createElement('p');
     head.className = 'sr-count';
-    head.textContent = total ? (total + ' نتيجة · «' + q + '»') : ('مفيش نتائج لـ «' + q + '»');
+    head.textContent = total + ' نتيجة · «' + q + '»';
     box.appendChild(head);
 
     var list = document.createElement('div');
@@ -1282,29 +1364,36 @@
       closeChapter();
     });
 
-    $$('#adhkar-chips [data-chip]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var v = b.getAttribute('data-chip');
-        $$('#adhkar-chips [data-chip]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
-        if (v === 'morning' || v === 'evening') {
-          input.value = ''; clear.hidden = true; sSeq++;
-          $('#adhkar-results').innerHTML = '';
-          adhMode('home');
-          setPeriod(v);
-          scrollMainTop();
-          return;
-        }
-        if (v.indexOf('q:') === 0) {
-          var q = v.slice(2);
-          input.value = q; clear.hidden = false;
-          runSearch(q);
-          scrollMainTop();
-          return;
-        }
-        openChapterByKey(v);
+    /* شرايح الأقسام: تفويض واحد على الشاشة كلها، فبتشتغل كمان جوه الحالة الفاضية */
+    function runChip(b) {
+      var v = b.getAttribute('data-chip');
+      $$('#adhkar-chips [data-chip]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+      if (v === 'morning' || v === 'evening') {
+        input.value = ''; clear.hidden = true; sSeq++;
+        $('#adhkar-results').innerHTML = '';
+        adhMode('home');
+        setPeriod(v);
         scrollMainTop();
+        return;
+      }
+      if (v.indexOf('q:') === 0) {
+        var q = v.slice(2);
+        input.value = q; clear.hidden = false;
+        runSearch(q);
+        scrollMainTop();
+        return;
+      }
+      openChapterByKey(v);
+      scrollMainTop();
+    }
+
+    var adhView = $('#view-adhkar');
+    if (adhView) {
+      adhView.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-chip]') : null;
+        if (b) runChip(b);
       });
-    });
+    }
   }
   wireAdhkarNav();
 
@@ -1530,7 +1619,7 @@
     for (var k = 0; k <= 40; k++) {
       var d3 = addDays(today, k), h3 = hijriOf(d3);
       if (h3 && h3.day === 13) {
-        out.push({ title: 'الأيام البيض', sub: '13–15 ' + hijriMonthName(d3), days: k, when: d3 });
+        out.push({ title: 'الأيام البيض', sub: numRange(13, 15) + ' ' + hijriMonthName(d3), days: k, when: d3 });
         break;
       }
     }
@@ -1546,7 +1635,7 @@
     if (n === 1) return 'بكرة';
     if (n === 2) return 'بعد يومين';
     if (n <= 10) return 'بعد ' + n + ' أيام';
-    return 'بعد ' + n + ' يوم';
+    return 'بعد ' + n + ' يومًا';
   }
 
   function renderFasting() {
@@ -1554,7 +1643,8 @@
     var h = hijriOf(today);
     var dateEl = $('#fast-date');
     if (!dateEl) return;
-    dateEl.textContent = WEEKDAYS[today.getDay()] + (h ? ' · ' + h.day + ' ' + hijriMonthName(today) + ' ' + h.year : '');
+    dateEl.innerHTML = '<span class="fd-day">' + WEEKDAYS[today.getDay()] + '</span>' +
+      (h ? '<span class="fd-hijri">' + num(h.day) + ' ' + hijriMonthName(today) + ' ' + num(h.year) + '</span>' : '');
 
     var reasons = fastReasons(today);
     var badge = $('#fast-badge');
@@ -1640,7 +1730,7 @@
     return e >= 0.5 ? e : 15;
   }
   function everyLabel(n) {
-    var map = { 0.5: '٣٠ ثانية', 1: 'دقيقة', 2: 'دقيقتين', 3: '٣ دقائق', 5: '٥ دقائق', 10: '١٠ دقائق', 15: 'ربع ساعة' };
+    var map = { 0.5: '30 ثانية', 1: 'دقيقة', 2: 'دقيقتين', 3: '3 دقائق', 5: '5 دقائق', 10: '10 دقائق', 15: 'ربع ساعة' };
     return map[n] || (n + ' دقيقة');
   }
 
