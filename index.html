@@ -37,7 +37,7 @@
   if(t==='cream'||t==='rose') r.className+=' is-light';
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=54">
+<link rel="stylesheet" href="styles.css?v=57">
 </head>
 <body>
 
@@ -157,6 +157,7 @@
           <span class="quick-s">من الأذكار اليومية</span>
         </a>
       </div>
+      <p class="site-credit">© 2026 جميع الحقوق محفوظة لتطبيق نور &#183; تطوير وتصميم: يوسف سامح (تيكا)</p>
     </div>
   </section>
 
@@ -174,6 +175,17 @@
       <p class="adhkar-lead" id="salah-hint">ابدأ بالفجر</p>
 
       <div class="salah-list" id="salah-list"></div>
+
+      <button class="qibla-entry" id="qibla-open" type="button">
+        <span class="qe-body">
+          <span class="qe-k">اتجاه القبلة</span>
+          <span class="qe-s" id="qibla-card-place">—</span>
+        </span>
+        <span class="qe-wrap">
+          <span class="qe-deg" id="qibla-card-deg" dir="ltr">—</span>
+          <svg class="qe-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.3 8.7 13.5 13.5 8.7 15.3 10.5 10.5Z"></path></svg>
+        </span>
+      </button>
 
       <p class="fine center">بيتحفظ تلقائيًا، وبيرجع من الأول مع يوم جديد.</p>
     </div>
@@ -379,12 +391,48 @@
       </div>
 
       <p class="fine center">
-        المراجع الحديثية مذكورة مع كل ذكر، والأذكار متاحة أوفلاين بعد أول تحميل.
+        المراجع الحديثية مذكورة مع أغلب الأذكار، والأذكار متاحة أوفلاين بعد أول تحميل.
       </p>
     </div>
   </section>
 
   <!-- ============ RAMADAN ============ -->
+
+  <!-- ============ QIBLA ============ -->
+  <section class="view" id="view-qibla" aria-labelledby="qibla-title" hidden>
+    <div class="wrap wrap-narrow">
+      <button class="ab-back" id="qibla-back" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        صلواتي
+      </button>
+      <p class="eyebrow">من موقعك للكعبة</p>
+      <h1 class="view-title" id="qibla-title">القبلة</h1>
+
+      <div class="card qibla-card">
+        <svg class="qibla-dial" id="qibla-dial" viewBox="0 0 240 240" role="img" aria-label="بوصلة اتجاه القبلة" data-live="0">
+          <circle class="qd-ring" cx="120" cy="120" r="112"></circle>
+          <g id="qibla-rose">
+            <g id="qibla-ticks"></g>
+            <text class="qd-card" x="120" y="38">شمال</text>
+            <text class="qd-card" x="202" y="124">شرق</text>
+            <text class="qd-card" x="120" y="202">جنوب</text>
+            <text class="qd-card" x="38" y="124">غرب</text>
+            <g class="qd-needle" id="qibla-needle">
+              <path d="M120 34 L127 116 L120 132 L113 116 Z"></path>
+              <circle cx="120" cy="34" r="6.5"></circle>
+            </g>
+          </g>
+          <circle class="qd-hub" cx="120" cy="120" r="5"></circle>
+        </svg>
+        <p class="qibla-read"><span class="qibla-deg" id="qibla-live-deg" dir="ltr">—</span><span class="qibla-deg-sub">من الشمال</span></p>
+        <p class="qibla-delta" id="qibla-delta" data-near="0"></p>
+        <p class="qibla-state" id="qibla-state" data-state="idle"></p>
+        <button class="solid-btn" id="qibla-cta" type="button">شغّل البوصلة</button>
+        <p class="fine">الزاوية محسوبة من إحداثيات موقع صلواتي. البوصلة بتقرا حسّاس الموبايل، ومفيش أي سهم بيتحرك من غير قراءة حقيقية.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="view" id="view-ramadan" aria-labelledby="ramadan-title" hidden>
     <div class="wrap wrap-narrow">
       <p class="eyebrow">رمضان 1448</p>
@@ -516,6 +564,14 @@
         <span class="apk-sub" id="apk-sub">نسخة الأندرويد <bdi>1.12</bdi> &#183; الحجم <bdi>1.2</bdi> م.ب</span>
       </span>
     </a>
+    <div class="credits">
+      <p class="cr-name">تطوير وتصميم: يوسف سامح (تيكا)</p>
+      <p class="cr-line">© 2026 جميع الحقوق محفوظة لتطبيق نور</p>
+      <p class="cr-sub">نور من Teka Dev &#183; <bdi dir="ltr">tekadev.dev/noor</bdi></p>
+      <p class="cr-scope">الحقوق فوق بتغطي تصميم التطبيق وكوده والعلامة بس. نصوص الأذكار والآيات مش ملك التطبيق، ومصادرها تحت.</p>
+      <p class="cr-src">الأذكار والآيات: «حصن المسلم» — سعيد بن علي بن وهف القحطاني &#183; المواقيت: هيئة المساحة المصرية عبر Aladhan API</p>
+      <a class="cr-wa" href="https://wa.me/Iwwl" target="_blank" rel="noopener">تواصل على واتساب</a>
+    </div>
   </div>
 </div>
 
@@ -565,6 +621,6 @@
 </div>
 
 <script src="push.js?v=3"></script>
-<script src="app.js?v=56"></script>
+<script src="app.js?v=63"></script>
 </body>
 </html>

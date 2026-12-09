@@ -48,7 +48,8 @@
   /* ============================================================
      ROUTER
      ============================================================ */
-  var VIEWS = ['home', 'salah', 'fasting', 'tasbih', 'adhkar', 'ramadan'];
+  var VIEWS = ['home', 'salah', 'fasting', 'tasbih', 'adhkar', 'ramadan', 'qibla'];
+  var TAB_FOR = { qibla: 'salah' };  /* القبلة بتفتح من صلواتي، فالتاب بتاعها يفضل مضاء */
   var current = 'home';
 
   function setView(name, opts) {
@@ -63,9 +64,10 @@
       if (on) revealIn(el);
     });
     $$('.nav-link, .tab').forEach(function (b) {
-      b.classList.toggle('is-active', b.dataset.view === name);
-      if (b.classList.contains('nav-link')) b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false');
+      b.classList.toggle('is-active', b.dataset.view === (TAB_FOR[name] || name));
+      if (b.classList.contains('nav-link')) b.setAttribute('aria-current', b.dataset.view === (TAB_FOR[name] || name) ? 'page' : 'false');
     });
+    if (typeof qiblaEnter === 'function') qiblaEnter(name);
     if (!opts || !opts.keepScroll) {
       var scroller = document.getElementById('main');
       if (scroller) scroller.scrollTop = 0;
@@ -101,6 +103,74 @@
   var ORDER = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
   var prayer = { today: null, tomorrow: null, hijri: null, loc: store.get('noor.loc', null) || FALLBACK };
+
+  /* ---- جسر التطبيق الأندرويد (NoorGeo) ----
+     جوه التطبيق: window.NoorGeo موجود.
+       NoorGeo.ask()  -> بينادي على إذن الموقع، والنتيجة بترجع في
+                         window.noorOnLocation(json) = {ok:true,lat,lon} أو
+                         {ok:false,error:'denied'|'timeout'|'no-provider'}
+       NoorGeo.state()-> {granted, providers, fallback} من غير ما يسأل
+       NoorGeo.startHeading()/stopHeading() -> البوصلة، والقراءة بترجع في
+                         window.noorOnHeading(deg, acc) من الشمال الحقيقي
+     بره التطبيق مفيش NoorGeo، فبنفضل على navigator.geolocation
+     و deviceorientationabsolute زي ما هما.
+     مبنطلبش الموقع وقت التحميل — بس لما يدوس «موقعي». */
+  var NG = (function () {
+    var g = window.NoorGeo || {}, n = window.NoorNative || {};
+    var ask = (typeof g.ask === 'function') ? function () { return g.ask(); }
+      : (typeof n.requestLocation === 'function') ? function () { return n.requestLocation(); } : null;
+    var state = (typeof g.state === 'function') ? function () { return g.state(); }
+      : (typeof n.locationState === 'function') ? function () { return n.locationState(); } : null;
+    var start = (typeof g.startHeading === 'function') ? function () { return g.startHeading(); } : null;
+    var stop = (typeof g.stopHeading === 'function') ? function () { return g.stopHeading(); } : null;
+    if (!ask && !start) return null;
+    return { ask: ask, state: state, start: start, stop: stop };
+  })();
+
+  var GEO_FAIL = 'مش قادر أوصل للموقع، بستخدم الجيزة';
+  var geoWait = 0, geoBtn = null;
+
+  function geoBusy(on) {
+    if (!geoBtn) return;
+    geoBtn.disabled = !!on;
+    geoBtn.style.opacity = on ? '.6' : '';
+    if (!on) geoBtn = null;
+  }
+
+  function nativePos(o) {
+    if (!o || typeof o.lat !== 'number' || typeof o.lon !== 'number') return null;
+    if (!isFinite(o.lat) || !isFinite(o.lon)) return null;
+    if (Math.abs(o.lat) > 90 || Math.abs(o.lon) > 180) return null;
+    return { lat: o.lat, lon: o.lon, label: o.label || 'موقعك الحالي', native: true };
+  }
+
+  function geoFail() {
+    clearTimeout(geoWait);
+    geoBusy(false);
+    /* لو التطبيق بعت موقع حقيقي مش بنرجّع للجيزة */
+    if (!prayer.loc || !prayer.loc.native) { prayer.loc = FALLBACK; loadPrayer(); }
+    var pl = $('#place-label');
+    if (pl) pl.textContent = GEO_FAIL;   /* بعد loadPrayer عشان ميتكتبش فوقها */
+  }
+
+  /* التطبيق بينادي الدالة دي بالنتيجة */
+  window.noorOnLocation = function (json) {
+    var o = json;
+    if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { o = null; } }
+    if (o && o.ok) {
+      var loc = nativePos(o);
+      if (loc) {
+        clearTimeout(geoWait);
+        geoBusy(false);
+        prayer.loc = loc;
+        store.set('noor.loc', loc);
+        loadPrayer();
+        qiblaCard(); qiblaPaint();
+        return;
+      }
+    }
+    geoFail();
+  };
 
   function apiUrl(day, loc) {
     return 'https://api.aladhan.com/v1/timings/' + ddmmyyyy(day) +
@@ -249,19 +319,34 @@
 
   $('#locate-btn').addEventListener('click', function () {
     var btn = this;
+    if (btn.disabled) return;
+
+    /* جوه التطبيق: الموقع بييجي من الجسر، والنتيجة في noorOnLocation */
+    if (NG && NG.ask) {
+      var st = null;
+      try { st = NG.state ? NG.state() : null; } catch (e) { st = null; }
+      if (typeof st === 'string') { try { st = JSON.parse(st); } catch (e2) { st = null; } }
+      if (st && st.granted === false && !st.providers) { geoFail(); return; }
+      btn.disabled = true; btn.style.opacity = '.6'; geoBtn = btn;
+      clearTimeout(geoWait);
+      geoWait = setTimeout(geoFail, 15000);   /* التطبيق سكت */
+      try { NG.ask(); } catch (e) { geoFail(); }
+      return;
+    }
+
     if (!navigator.geolocation) { $('#place-label').textContent = 'المتصفح لا يدعم تحديد الموقع'; return; }
     btn.disabled = true;
     btn.style.opacity = '.6';
     navigator.geolocation.getCurrentPosition(function (pos) {
-      prayer.loc = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: 'موقعك الحالي' };
+      prayer.loc = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: 'موقعك الحالي', native: false };
       store.set('noor.loc', prayer.loc);
       btn.disabled = false; btn.style.opacity = '';
       loadPrayer();
+      qiblaCard(); qiblaPaint();
     }, function () {
       btn.disabled = false; btn.style.opacity = '';
-      $('#place-label').textContent = 'تعذّر تحديد الموقع — الجيزة';
-      prayer.loc = FALLBACK;
-      loadPrayer();
+      if (!prayer.loc || !prayer.loc.native) { prayer.loc = FALLBACK; loadPrayer(); }
+      $('#place-label').textContent = GEO_FAIL;
     }, { timeout: 8000, maximumAge: 600000 });
   });
 
@@ -787,6 +872,12 @@
       check.appendChild(path);
 
       foot.appendChild(badge);
+      if (item.w) {
+        var warn = document.createElement('span');
+        warn.className = 'dh-warn';
+        warn.textContent = item.w;
+        foot.appendChild(warn);
+      }
       foot.appendChild(ref);
       card.appendChild(check);
       card.appendChild(text);
@@ -1028,6 +1119,9 @@
     return String(t).replace(/\s*\/\s*/g, '\u2060/\u2060');
   }
 
+  /* نسخة بيانات الأذكار — لو النصوص اتصلحت، الكاش القديم ميتقراش */
+  var DATA_VER = 3;
+
   function paintChapterItems(ch) {
     var box = $('#chapter-items');
     box.innerHTML = '';
@@ -1045,6 +1139,12 @@
         badge.className = 'dh-badge';
         badge.textContent = '× ' + it[1];
         foot.appendChild(badge);
+      }
+      if (it[3]) {
+        var warn = document.createElement('span');
+        warn.className = 'dh-warn';
+        warn.textContent = it[3];
+        foot.appendChild(warn);
       }
       var ref = document.createElement('span');
       ref.className = 'dh-ref';
@@ -1064,7 +1164,7 @@
     var main = document.getElementById('main');
     if (main) main.scrollTop = 0;
     if (CH_CACHE[ch.s]) { paintChapterItems(CH_CACHE[ch.s]); focusItem(idx); return; }
-    var saved = store.get('noor.ch.' + ch.s, null);
+    var saved = store.get('noor.ch' + DATA_VER + '.' + ch.s, null);
     if (saved && saved.items) { CH_CACHE[ch.s] = saved; paintChapterItems(saved); focusItem(idx); return; }
     box.innerHTML = '<div class="sk-card"><span class="skeleton" style="width:70%;height:11px"></span>' +
       '<span class="skeleton" style="width:100%;height:13px"></span>' +
@@ -1076,7 +1176,7 @@
       .then(function (r) { return r.json(); })
       .then(function (data) {
         CH_CACHE[ch.s] = data;
-        store.set('noor.ch.' + ch.s, data);
+        store.set('noor.ch' + DATA_VER + '.' + ch.s, data);
         paintChapterItems(data);
         focusItem(idx);
       })
@@ -1139,7 +1239,7 @@
   function loadSearch() {
     if (S_DATA) return Promise.resolve(S_DATA);
     if (sLoad) return sLoad;
-    sLoad = fetch('adhkar-search.json?v=33', { cache: 'force-cache' })
+    sLoad = fetch('adhkar-search.json?v=34', { cache: 'force-cache' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var items = (j.items || []).map(function (it) {
@@ -2154,6 +2254,216 @@
 
   document.addEventListener('noor:dhikr', function () { showDhikr(true); });
   scheduleDhikr();
+
+
+  /* ============================================================
+     QIBLA — اتجاه القبلة
+     الزاوية بتتحسب محليًا من إحداثيات موقع صلواتي للكعبة، والبوصلة
+     بتلف مع حسّاس الموبايل. لو مفيش حسّاس أو إذن، بنقولها بصراحة
+     ومابنرسمش سهم بيدّعي إنه عارف الاتجاه.
+     ============================================================ */
+  var KAABA = { lat: 21.4225, lon: 39.8262 };
+  var qibla = { bearing: null, heading: null, state: 'idle', bound: false, smooth: null, acc: null, wait: 0, sawRelative: false };
+
+  function qiblaBearing(lat, lon) {
+    var p1 = lat * Math.PI / 180, p2 = KAABA.lat * Math.PI / 180, dl = (KAABA.lon - lon) * Math.PI / 180;
+    var y = Math.sin(dl) * Math.cos(p2);
+    var x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+
+  function qiblaPlace() {
+    var l = prayer.loc || FALLBACK;
+    return (l && typeof l.lat === 'number' && typeof l.lon === 'number') ? l : null;
+  }
+
+  function qiblaCard() {
+    var place = qiblaPlace(), deg = $('#qibla-card-deg'), lbl = $('#qibla-card-place');
+    if (!place) { if (deg) deg.textContent = '—'; qibla.bearing = null; return; }
+    qibla.bearing = qiblaBearing(place.lat, place.lon);
+    if (deg) deg.textContent = Math.round(qibla.bearing) + '°';
+    if (lbl) lbl.textContent = place.label || 'موقعك';
+  }
+
+  var QIBLA_MSG = {
+    idle: 'شغّل البوصلة عشان السهم يلف مع الموبايل.',
+    ask: 'السفاري بيطلب إذن الحركة والتوجيه الأول.',
+    denied: 'إذن البوصلة مرفوض. من إعدادات المتصفح اسمح بـ Motion & Orientation، وبعدين جرّب تاني.',
+    unsupported: 'الموبايل أو المتصفح مش بيبعت قراءة بوصلة. الزاوية اللي فوق مظبوطة من الشمال، بس السهم مش هيلف لوحده.',
+    relative: 'البوصلة مش متظبطة على الشمال. حرّك الموبايل على شكل ٨ كام مرة.',
+    calibrate: 'دقة البوصلة ضعيفة. حرّك الموبايل على شكل ٨ كام مرة.',
+    noloc: 'مفيش موقع محفوظ. افتح صلواتي ودوس «موقعي» الأول.',
+    noheading: 'التطبيق مش بيبعت قراءة بوصلة دلوقتي. الزاوية اللي فوق مظبوطة من الشمال، بس السهم مش هيلف لوحده.',
+    ready: 'لفّ الموبايل لحد ما السهم الذهبي يبقى فوق.',
+    aligned: 'أنت في اتجاه القبلة.'
+  };
+
+  function qiblaState(s) {
+    qibla.state = s;
+    var el = $('#qibla-state');
+    if (!el) return;
+    el.textContent = QIBLA_MSG[s] || '';
+    el.dataset.state = s;
+    var btn = $('#qibla-cta');
+    if (!btn) return;
+    var show = (s === 'idle' || s === 'ask' || s === 'denied' || s === 'relative' || s === 'calibrate' || s === 'noloc' || s === 'noheading');
+    btn.hidden = !show;
+    btn.textContent = s === 'ask' ? 'اسمح بالبوصلة'
+      : s === 'denied' ? 'جرّب تاني'
+      : s === 'noloc' ? 'افتح صلواتي'
+      : s === 'noheading' ? 'جرّب تاني' : 'شغّل البوصلة';
+  }
+
+  function qiblaPaint() {
+    var rose = $('#qibla-rose'), needle = $('#qibla-needle'), dial = $('#qibla-dial');
+    var deg = $('#qibla-live-deg'), delta = $('#qibla-delta');
+    if (!rose || qibla.bearing === null) return;
+    var h = (qibla.heading === null) ? 0 : qibla.heading;
+    rose.setAttribute('transform', 'rotate(' + (-h).toFixed(1) + ' 120 120)');
+    /* الحروف بتلف مع الدايرة في المكان بس تفضل معدولة، عشان تتقرا */
+    $$('#qibla-rose .qd-card').forEach(function (c) {
+      c.setAttribute('transform', 'rotate(' + h.toFixed(1) + ' ' + c.getAttribute('x') + ' ' + c.getAttribute('y') + ')');
+    });
+    if (needle) needle.setAttribute('transform', 'rotate(' + qibla.bearing.toFixed(1) + ' 120 120)');
+    if (dial) dial.dataset.live = qibla.heading === null ? '0' : '1';
+    if (deg) deg.textContent = Math.round(qibla.bearing) + '°';
+    if (!delta) return;
+    if (qibla.heading === null) { delta.textContent = ''; delta.dataset.near = '0'; return; }
+    var d = ((qibla.bearing - qibla.heading + 540) % 360) - 180;
+    var near = Math.abs(d) <= 5;
+    delta.textContent = near ? QIBLA_MSG.aligned : ('لفّ ' + (d > 0 ? 'يمين' : 'شمال') + ' ' + Math.round(Math.abs(d)) + '°');
+    delta.dataset.near = near ? '1' : '0';
+    /* السطر اللي تحت ميتعارضش مع «أنت في اتجاه القبلة» */
+    var st = $('#qibla-state');
+    if (st && qibla.state === 'ready') st.textContent = near ? '' : QIBLA_MSG.ready;
+  }
+
+  function qiblaFeed(heading, acc) {
+    if (typeof heading !== 'number' || !isFinite(heading)) return;
+    heading = ((heading % 360) + 360) % 360;
+    if (qibla.smooth === null) qibla.smooth = heading;
+    else {
+      var step = ((heading - qibla.smooth + 540) % 360) - 180;
+      qibla.smooth = (qibla.smooth + step * 0.2 + 360) % 360;
+    }
+    qibla.heading = qibla.smooth;
+    qibla.acc = (typeof acc === 'number' && isFinite(acc)) ? acc : null;
+    clearTimeout(qibla.wait);
+    if (qibla.acc !== null && qibla.acc > 20) qiblaState('calibrate');
+    else if (qibla.state !== 'ready') qiblaState('ready');
+    qiblaPaint();
+  }
+
+  /* التطبيق بينادي الدالة دي بالزاوية من الشمال الحقيقي */
+  window.noorOnHeading = function (deg, acc) { qiblaFeed(deg, acc); };
+
+  function qiblaOnOrient(e) {
+    var heading = null, acc = null;
+    if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) {
+      heading = e.webkitCompassHeading;
+      if (typeof e.webkitCompassAccuracy === 'number') acc = e.webkitCompassAccuracy;
+    } else if (typeof e.alpha === 'number' && (e.absolute === true || e.type === 'deviceorientationabsolute')) {
+      heading = (360 - e.alpha) % 360;
+    }
+    if (heading === null) {
+      /* قراءة من غير شمال = مش اتجاه قبلة، فبنستنى ونقولها في الآخر */
+      qibla.sawRelative = true;
+      return;
+    }
+    qiblaFeed(heading, acc);
+  }
+
+  function qiblaListen() {
+    if (qibla.bound) return;
+    qibla.bound = true;
+    window.addEventListener('deviceorientationabsolute', qiblaOnOrient, true);
+    window.addEventListener('deviceorientation', qiblaOnOrient, true);
+  }
+
+  /* لو الحسّاس ساكت 1.6 ثانية بنقولها صريحة، مش بنخترع اتجاه */
+  function qiblaAwait() {
+    clearTimeout(qibla.wait);
+    qibla.wait = setTimeout(function () {
+      if (qibla.heading !== null) return;
+      if (NG) { qiblaState('noheading'); return; }
+      qiblaState(qibla.sawRelative ? 'relative' : 'unsupported');
+    }, 1600);
+  }
+
+  /* الإذن: كروم بيديه من غير ضغطة، وسفاري لازم ضغطة — فبنجرّب وبنسأل لو اتقفل */
+  function qiblaPerm() {
+    var DOE = window.DeviceOrientationEvent;
+    if (!DOE || typeof DOE.requestPermission !== 'function') {
+      qiblaListen(); qiblaAwait(); qiblaState('idle'); return;
+    }
+    var p;
+    try { p = DOE.requestPermission(); } catch (e) { qiblaState('ask'); return; }
+    if (!p || typeof p.then !== 'function') { qiblaListen(); qiblaAwait(); qiblaState('idle'); return; }
+    p.then(function (res) {
+      if (res !== 'granted') { qiblaState('denied'); return; }
+      qiblaListen(); qiblaAwait(); qiblaState('idle');
+    }).catch(function () { qiblaState('ask'); });
+  }
+
+  /* جوه التطبيق البوصلة بتيجي من الجسر، بره بنسمع من المتصفح */
+  function qiblaNative() {
+    if (qibla.bound) return;
+    qibla.bound = true;
+    qiblaState('idle');
+    qiblaAwait();
+    try { NG.start(); } catch (e) { qiblaState('noheading'); }
+  }
+
+  function qiblaStop() {
+    if (!qibla.bound) return;
+    if (NG) { try { if (NG.stop) NG.stop(); } catch (e) {} }
+    else {
+      window.removeEventListener('deviceorientationabsolute', qiblaOnOrient, true);
+      window.removeEventListener('deviceorientation', qiblaOnOrient, true);
+    }
+    qibla.bound = false; qibla.smooth = null; qibla.heading = null; qibla.acc = null; qibla.sawRelative = false;
+    clearTimeout(qibla.wait);
+  }
+
+  function qiblaEnter(name) {
+    if (name !== 'qibla' && name !== 'salah') return;
+    qiblaCard();
+    if (name !== 'qibla') { qiblaStop(); return; }
+    if (!qiblaPlace()) { qiblaState('noloc'); qiblaPaint(); return; }
+    if (NG && NG.start) { qiblaNative(); qiblaPaint(); return; }
+    if (!('DeviceOrientationEvent' in window)) { qiblaState('unsupported'); qiblaPaint(); return; }
+    qiblaPerm();
+    qiblaPaint();
+  }
+
+  function qiblaCta() {
+    if (qibla.state === 'noloc') { setView('salah'); return; }
+    if (NG && qibla.state === 'noheading') { qibla.bound = false; qiblaNative(); return; }
+    qiblaPerm();
+  }
+
+  function qiblaTicks() {
+    var g = $('#qibla-ticks');
+    if (!g || g.childNodes.length) return;
+    var html = '';
+    for (var a = 0; a < 360; a += 10) {
+      var major = a % 90 === 0, len = major ? 13 : 6;
+      var sn = Math.sin(a * Math.PI / 180), cs = Math.cos(a * Math.PI / 180);
+      html += '<line class="' + (major ? 'qd-tick qd-tick-major' : 'qd-tick') + '"' +
+        ' x1="' + (120 + sn * 104).toFixed(1) + '" y1="' + (120 - cs * 104).toFixed(1) + '"' +
+        ' x2="' + (120 + sn * (104 - len)).toFixed(1) + '" y2="' + (120 - cs * (104 - len)).toFixed(1) + '"/>';
+    }
+    g.innerHTML = html;
+  }
+
+  qiblaTicks();
+  qiblaCard();
+  var qiblaCtaBtn = $('#qibla-cta');
+  if (qiblaCtaBtn) qiblaCtaBtn.addEventListener('click', qiblaCta);
+  var qiblaBackBtn = $('#qibla-back');
+  if (qiblaBackBtn) qiblaBackBtn.addEventListener('click', function () { setView('salah'); });
+  var qiblaOpenBtn = $('#qibla-open');
+  if (qiblaOpenBtn) qiblaOpenBtn.addEventListener('click', function () { setView('qibla'); });
 
   var startView = (location.hash || '#home').replace('#', '');
   setView(VIEWS.indexOf(startView) !== -1 ? startView : 'home');
