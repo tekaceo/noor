@@ -6,8 +6,8 @@
 <title>نور — التحميل</title>
 <meta name="theme-color" content="#07090C">
 <meta name="description" content="حمّل تطبيق نور للأندرويد — سبحة وأذكار ومواقيت الصلاة والقبلة.">
-<link rel="icon" href="../icons/icon-192.png">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon-180.png">
+<link rel="icon" href="/noor/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/noor/icons/apple-touch-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@
 </head>
 <body>
 
-  <img class="icon" src="../icons/icon-192.png" alt="أيقونة تطبيق نور" width="96" height="96">
+  <img class="icon" src="/noor/icons/icon-192.png" alt="أيقونة تطبيق نور" width="96" height="96">
 
   <h1>نور</h1>
   <p class="sub">سبحة وأذكار ومواقيت الصلاة والقبلة — بيشتغل أوفلاين.</p>
@@ -100,7 +100,7 @@
     <p class="fine">لو التحميل مفتحش، اسمح للمتصفح ينزّل الملفات من الموقع ده.</p>
   </div>
 
-  <a class="back" href="../">افتح نور من المتصفح</a>
+  <a class="back" href="/noor/">افتح نور من المتصفح</a>
 
 <script>
 (function () {
@@ -113,12 +113,12 @@
   var API = 'https://abacus.jasoncameron.dev';
   var NS = 'tekadev-noor';
   var KEY = 'apk';
-  var APK = '../noor.apk';
+  var APK = '/noor/noor.apk';
 
   var btn = document.getElementById('dl');
 
   /* رقم الإصدار والحجم من apk.json نفسه، مش مكتوبين بإيد */
-  fetch('../apk.json', { cache: 'no-store' })
+  fetch('/noor/apk.json', { cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (m) {
       if (!m) return;
