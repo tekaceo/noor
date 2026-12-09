@@ -1786,7 +1786,7 @@ main::-webkit-scrollbar{display:none}
     radial-gradient(circle at 50% 45%,rgba(var(--accent-rgb),.3),transparent 58%),
     radial-gradient(circle at 62% 30%,rgba(var(--accent-rgb),.1),transparent 62%);
   filter:blur(10px);
-  animation:splashAura 3s var(--ease) infinite alternate;
+  animation:splashAura 3s var(--ease) both;
 }
 .splash-stage{
   position:relative;
@@ -1832,8 +1832,26 @@ main::-webkit-scrollbar{display:none}
   line-height:1;
   padding-top:.16em;
   color:var(--ink);
+  background:linear-gradient(100deg,var(--ink) 34%,#ffffff 46%,#ffffff 52%,var(--ink) 66%);
+  background-size:240% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
   text-shadow:0 0 34px rgba(var(--accent-rgb),.32);
-  animation:splashText 1.05s var(--ease) both;
+  animation:splashText 1.05s var(--ease) both, splashSweep 1.9s .35s var(--ease) both, splashNameGlow 1.9s .35s var(--ease) both;
+}
+.splash-sweep{
+  position:absolute;
+  top:58%;left:50%;
+  width:min(74vw,320px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(var(--accent-rgb),.40),rgba(var(--accent-rgb),.12) 46%,transparent 68%);
+  filter:blur(7px);
+  opacity:0;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  animation:splashSweepGlow 1.9s .35s var(--ease) both;
 }
 .splash-rule{
   position:relative;
@@ -1869,9 +1887,24 @@ main::-webkit-scrollbar{display:none}
 @keyframes splashMark{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 @keyframes splashText{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @keyframes splashRule{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:none}}
-@keyframes splashAura{from{opacity:.55;transform:scale(.97)}to{opacity:.95;transform:scale(1.04)}}
+@keyframes splashAura{from{opacity:.5;transform:scale(.96) rotate(-4deg)}to{opacity:.95;transform:scale(1.08) rotate(4deg)}}
+@keyframes splashSweep{
+  from{background-position:130% 50%}
+  to{background-position:-35% 50%}
+}
+@keyframes splashNameGlow{
+  0%,100%{text-shadow:0 0 34px rgba(var(--accent-rgb),.32)}
+  50%{text-shadow:0 0 46px rgba(var(--accent-rgb),.7),0 0 84px rgba(var(--accent-rgb),.32)}
+}
+@keyframes splashSweepGlow{
+  0%{opacity:0;transform:translate(calc(-50% - 120px),-50%)}
+  45%{opacity:.9}
+  100%{opacity:0;transform:translate(calc(-50% + 120px),-50%)}
+}
 @keyframes splashBar{to{width:100%}}
 @media (prefers-reduced-motion:reduce){
+  .splash-name{background-position:50% 50%}
+  .splash-sweep{display:none}
   .splash{transition:opacity .2s linear}
   .splash.is-out{transform:none}
   .splash-aura,.splash-ring,.splash-mark,.splash-name,.splash-rule,.splash-sub{animation:none}
