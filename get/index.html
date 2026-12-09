@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نور — التحميل</title>
+<meta name="theme-color" content="#07090C">
+<meta name="description" content="حمّل تطبيق نور للأندرويد — سبحة وأذكار ومواقيت الصلاة والقبلة.">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07090C; --bg-2:#0C0F14; --ink:#F3EFE7; --ink-dim:#9AA0AA;
+    --gold:#D8B65E; --gold-soft:rgba(216,182,94,.14); --line:rgba(255,255,255,.09);
+    --display:'Reem Kufi','IBM Plex Sans Arabic',system-ui,sans-serif;
+    --ui:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(120% 70% at 50% -10%, rgba(216,182,94,.10), transparent 60%),
+      radial-gradient(90% 60% at 50% 110%, rgba(216,182,94,.05), transparent 60%),
+      var(--bg);
+    color:var(--ink); font-family:var(--ui); font-weight:400;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:100svh; padding:28px 22px calc(28px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased; text-align:center;
+  }
+  .icon{
+    width:96px;height:96px;border-radius:24px;display:block;
+    box-shadow:0 18px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(216,182,94,.16);
+  }
+  h1{
+    font-family:var(--display); font-weight:600; font-size:2.6rem; line-height:2;
+    margin:18px 0 0; letter-spacing:.5px; padding-top:.1em;
+  }
+  .sub{
+    font-size:.98rem; line-height:1.9; color:var(--ink-dim);
+    margin:6px 0 0; max-width:22rem;
+  }
+  .card{
+    width:100%; max-width:23rem; margin:26px 0 0; padding:20px;
+    background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.012));
+    border:1px solid var(--line); border-radius:22px;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+  }
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    width:100%; min-height:56px; padding:0 20px; border:0; border-radius:16px;
+    background:linear-gradient(180deg,#E3C67C,#D2AC53); color:#221B0C;
+    font-family:var(--display); font-size:1.18rem; font-weight:600; letter-spacing:.3px;
+    cursor:pointer; -webkit-tap-highlight-color:transparent;
+    box-shadow:0 10px 26px rgba(216,182,94,.22), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+  }
+  .btn:active{transform:translateY(1px) scale(.995); box-shadow:0 6px 16px rgba(216,182,94,.18)}
+  .btn[disabled]{opacity:.75; cursor:default}
+  .btn svg{width:20px;height:20px;flex:0 0 auto}
+  .meta{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    margin:14px 0 0; font-size:.86rem; color:var(--ink-dim);
+  }
+  .meta bdi{color:var(--ink); font-weight:500}
+  .dot{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.28)}
+  .fine{
+    margin:16px 0 0; font-size:.78rem; line-height:1.8; color:rgba(154,160,170,.75);
+  }
+  .back{
+    margin-top:26px; font-size:.86rem; color:var(--ink-dim); text-decoration:none;
+    border-bottom:1px solid rgba(154,160,170,.28); padding-bottom:2px;
+  }
+  .back:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+
+  <img class="icon" src="../icons/icon-192.png" alt="أيقونة تطبيق نور" width="96" height="96">
+
+  <h1>نور</h1>
+  <p class="sub">سبحة وأذكار ومواقيت الصلاة والقبلة — بيشتغل أوفلاين.</p>
+
+  <div class="card">
+    <button class="btn" id="dl" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>
+      </svg>
+      <span>حمّل نور</span>
+    </button>
+
+    <p class="meta">
+      <span>أندرويد <bdi id="ver">1.14</bdi></span>
+      <span class="dot"></span>
+      <span><bdi id="size">1.2</bdi> م.ب</span>
+    </p>
+
+    <p class="fine">لو التحميل مفتحش، اسمح للمتصفح ينزّل الملفات من الموقع ده.</p>
+  </div>
+
+  <a class="back" href="../">افتح نور من المتصفح</a>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- عدّاد التحميل ----
+     abacus.jasoncameron.dev: عدّاد بسيط من غير حساب، بيرجّع JSON
+     وبيدعم CORS، فالصفحة تقدر تقرأ الرقم. المفتاح واحد لكل النسخ
+     عشان الرقم يبقى تراكمي؛ ولو عايز رقم لكل إصدار غيّر KEY. */
+  var API = 'https://abacus.jasoncameron.dev';
+  var NS = 'tekadev-noor';
+  var KEY = 'apk';
+  var APK = '../noor.apk';
+
+  var btn = document.getElementById('dl');
+
+  /* رقم الإصدار والحجم من apk.json نفسه، مش مكتوبين بإيد */
+  fetch('../apk.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (m) {
+      if (!m) return;
+      if (m.versionName) document.getElementById('ver').textContent = String(m.versionName);
+      if (m.sizeBytes) document.getElementById('size').textContent = (m.sizeBytes / 1048576).toFixed(1);
+    })
+    .catch(function () {});
+
+  function go() { window.location.href = APK; }
+
+  btn.addEventListener('click', function () {
+    if (btn.disabled) return;
+    btn.disabled = true;
+
+    /* لو الشبكة أو العدّاد اتأخر، الزائر بيمشي على التحميل برضه */
+    var fallback = setTimeout(go, 1400);
+    var hit = API + '/hit/' + NS + '/' + KEY;
+
+    if (!window.fetch) { clearTimeout(fallback); go(); return; }
+
+    fetch(hit, { mode: 'cors', cache: 'no-store', keepalive: true })
+      .then(function () { clearTimeout(fallback); go(); })
+      .catch(function () { clearTimeout(fallback); go(); });
+  });
+})();
+</script>
+</body>
+</html>
