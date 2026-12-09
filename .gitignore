@@ -1,0 +1,9 @@
+# never publish signing material or the Android project archive from this site repo
+noor-android-project.zip
+keys/
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
