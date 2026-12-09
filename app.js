@@ -610,7 +610,7 @@
     });
     el.addEventListener('pointerup', function (e) {
       if (!press || e.pointerId !== press.id) { press = null; return; }
-      var moved = Math.abs(e.clientX - press.x) > 16 || Math.abs(e.clientY - press.y) > 16;
+      var moved = Math.abs(e.clientX - press.x) > 26 || Math.abs(e.clientY - press.y) > 26;
       press = null;
       if (!moved) tasbihTap();
     });
