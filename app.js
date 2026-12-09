@@ -558,7 +558,9 @@
     $('#tasbih-target').textContent = 'من ' + d.target;
     $('#ring-fill').style.strokeDashoffset = String(RING_LEN - (inRound / d.target) * RING_LEN);
     $('#tasbih-btn').classList.toggle('is-full', rec.c > 0 && inRound === 0);
-    $('#tasbih-hint').textContent = rec.c === 0 ? 'اضغط الدائرة للعدّ'
+    var tapHint = tmode === 'star' ? 'اضغط النجمة للعدّ'
+      : tmode === 'neon' ? 'اضغط الشاشة للعدّ' : 'اضغط الخرزات للعدّ';
+    $('#tasbih-hint').textContent = rec.c === 0 ? tapHint
       : (inRound === 0 ? 'تمّت الدورة — تابع' : 'اضغط بعد كل مرة');
     var roundsBox = $('#rounds-box');
     roundsBox.hidden = rec.r < 1;
