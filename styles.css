@@ -445,6 +445,7 @@ main::-webkit-scrollbar{display:none}
 }
 
 .tasbih-stage{
+  touch-action:manipulation;
   position:relative;
   width:min(76vw,320px);
   aspect-ratio:1;
@@ -452,6 +453,16 @@ main::-webkit-scrollbar{display:none}
   display:grid;
   place-items:center;
 }
+/* مفيش تحديد نص ولا تحديد أزرق على العدّاد */
+.tasbih-stage,.tasbih-stage *{
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-drag:none;
+}
+.tasbih-stage[data-mode="star"] .tstar{pointer-events:auto;cursor:pointer}
 .ring{
   position:absolute;
   inset:0;

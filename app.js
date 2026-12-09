@@ -569,7 +569,13 @@
     if (q) q.textContent = rec.c;
   }
 
+  var lastTapAt = 0;
+
   function tasbihTap() {
+    /* ضغطة واحدة = عدّة واحدة، حتى لو الويب فيو بعت الحدث مرتين */
+    var now = Date.now();
+    if (now - lastTapAt < 45) return;
+    lastTapAt = now;
     var d = activeDhikr();
     var rec = tstate.data[d.id];
     rec.c += 1;
@@ -591,9 +597,37 @@
     nudgeBeads();
   }
 
-  $('#tasbih-btn').addEventListener('click', tasbihTap);
-  var tsvg = $('#tbeads');
-  if (tsvg) tsvg.addEventListener('click', tasbihTap);
+  /* الضغط بيتحسب مرة واحدة على pointerup — من غير click خالص،
+     عشان مفيش تحديد نص ولا عدّ مزدوج */
+  function bindTap(el) {
+    if (!el) return;
+    var press = null;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.isPrimary === false) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      press = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      if (e.cancelable) e.preventDefault();
+    });
+    el.addEventListener('pointerup', function (e) {
+      if (!press || e.pointerId !== press.id) { press = null; return; }
+      var moved = Math.abs(e.clientX - press.x) > 16 || Math.abs(e.clientY - press.y) > 16;
+      press = null;
+      if (!moved) tasbihTap();
+    });
+    el.addEventListener('pointercancel', function () { press = null; });
+    el.addEventListener('pointerleave', function () { press = null; });
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  bindTap($('#tasbih-btn'));
+  bindTap($('#tbeads'));
+  bindTap(document.querySelector('.tstar'));
+  $('#tasbih-btn').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+      e.preventDefault();
+      tasbihTap();
+    }
+  });
 
   $('#undo-btn').addEventListener('click', function () {
     var rec = tstate.data[activeDhikr().id];
