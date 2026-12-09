@@ -37,7 +37,7 @@
   if(t==='cream'||t==='rose') r.className+=' is-light';
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=57">
+<link rel="stylesheet" href="styles.css?v=59">
 </head>
 <body>
 
@@ -168,6 +168,18 @@
       <p class="eyebrow">متابعة يومية</p>
       <h1 class="view-title" id="salah-title">صلواتي</h1>
 
+      <button class="qibla-entry is-top" id="qibla-open" type="button" aria-label="اتجاه القبلة">
+        <span class="qe-ico-box" aria-hidden="true">
+          <svg class="qe-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M15.3 8.7 13.5 13.5 8.7 15.3 10.5 10.5Z"></path></svg>
+        </span>
+        <span class="qe-body">
+          <span class="qe-k">القبلة</span>
+          <span class="qe-s" id="qibla-card-place">—</span>
+        </span>
+        <span class="qe-deg" id="qibla-card-deg" dir="ltr">—</span>
+      </button>
+
+
       <div class="salah-head">
         <span class="salah-count" id="salah-count" dir="ltr">0 / 5</span>
         <div class="progress" aria-hidden="true"><span id="salah-bar"></span></div>
@@ -175,17 +187,6 @@
       <p class="adhkar-lead" id="salah-hint">ابدأ بالفجر</p>
 
       <div class="salah-list" id="salah-list"></div>
-
-      <button class="qibla-entry" id="qibla-open" type="button">
-        <span class="qe-body">
-          <span class="qe-k">اتجاه القبلة</span>
-          <span class="qe-s" id="qibla-card-place">—</span>
-        </span>
-        <span class="qe-wrap">
-          <span class="qe-deg" id="qibla-card-deg" dir="ltr">—</span>
-          <svg class="qe-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M15.3 8.7 13.5 13.5 8.7 15.3 10.5 10.5Z"></path></svg>
-        </span>
-      </button>
 
       <p class="fine center">بيتحفظ تلقائيًا، وبيرجع من الأول مع يوم جديد.</p>
     </div>
@@ -405,7 +406,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
         صلواتي
       </button>
-      <p class="eyebrow">من موقعك للكعبة</p>
       <h1 class="view-title" id="qibla-title">القبلة</h1>
 
       <div class="card qibla-card">
@@ -413,10 +413,12 @@
           <circle class="qd-ring" cx="120" cy="120" r="112"></circle>
           <g id="qibla-rose">
             <g id="qibla-ticks"></g>
-            <text class="qd-card" x="120" y="38">شمال</text>
-            <text class="qd-card" x="202" y="124">شرق</text>
-            <text class="qd-card" x="120" y="202">جنوب</text>
-            <text class="qd-card" x="38" y="124">غرب</text>
+            <g class="qd-red">
+              <line x1="120" y1="8" x2="120" y2="30"></line>
+              <line x1="232" y1="120" x2="210" y2="120"></line>
+              <line x1="120" y1="232" x2="120" y2="210"></line>
+              <line x1="8" y1="120" x2="30" y2="120"></line>
+            </g>
             <g class="qd-needle" id="qibla-needle">
               <path d="M120 34 L127 116 L120 132 L113 116 Z"></path>
               <circle cx="120" cy="34" r="6.5"></circle>
@@ -424,11 +426,9 @@
           </g>
           <circle class="qd-hub" cx="120" cy="120" r="5"></circle>
         </svg>
-        <p class="qibla-read"><span class="qibla-deg" id="qibla-live-deg" dir="ltr">—</span><span class="qibla-deg-sub">من الشمال</span></p>
-        <p class="qibla-delta" id="qibla-delta" data-near="0"></p>
+        <p class="qibla-read"><span class="qibla-deg" id="qibla-live-deg" dir="ltr">—</span></p>
         <p class="qibla-state" id="qibla-state" data-state="idle"></p>
         <button class="solid-btn" id="qibla-cta" type="button">شغّل البوصلة</button>
-        <p class="fine">الزاوية محسوبة من إحداثيات موقع صلواتي. البوصلة بتقرا حسّاس الموبايل، ومفيش أي سهم بيتحرك من غير قراءة حقيقية.</p>
       </div>
     </div>
   </section>
@@ -621,6 +621,6 @@
 </div>
 
 <script src="push.js?v=3"></script>
-<script src="app.js?v=63"></script>
+<script src="app.js?v=66"></script>
 </body>
 </html>

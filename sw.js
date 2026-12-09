@@ -1,7 +1,7 @@
 /* نور — service worker
    النهج: التنقّل network-first (عشان أي نسخة جديدة تظهر فورًا)، الأصول cache-first
    مع تحديث في الخلفية، ونداء مواقيت الصلاة network-first مع الرجوع لآخر رد محفوظ. */
-var CACHE = 'noor-runtime-v10';
+var CACHE = 'noor-runtime-v11';
 var SHELL = [
   './',
   'index.html',

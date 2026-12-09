@@ -2286,16 +2286,16 @@
   }
 
   var QIBLA_MSG = {
-    idle: 'شغّل البوصلة عشان السهم يلف مع الموبايل.',
-    ask: 'السفاري بيطلب إذن الحركة والتوجيه الأول.',
-    denied: 'إذن البوصلة مرفوض. من إعدادات المتصفح اسمح بـ Motion & Orientation، وبعدين جرّب تاني.',
-    unsupported: 'الموبايل أو المتصفح مش بيبعت قراءة بوصلة. الزاوية اللي فوق مظبوطة من الشمال، بس السهم مش هيلف لوحده.',
-    relative: 'البوصلة مش متظبطة على الشمال. حرّك الموبايل على شكل ٨ كام مرة.',
-    calibrate: 'دقة البوصلة ضعيفة. حرّك الموبايل على شكل ٨ كام مرة.',
-    noloc: 'مفيش موقع محفوظ. افتح صلواتي ودوس «موقعي» الأول.',
-    noheading: 'التطبيق مش بيبعت قراءة بوصلة دلوقتي. الزاوية اللي فوق مظبوطة من الشمال، بس السهم مش هيلف لوحده.',
-    ready: 'لفّ الموبايل لحد ما السهم الذهبي يبقى فوق.',
-    aligned: 'أنت في اتجاه القبلة.'
+    idle: '',
+    ask: 'السفاري محتاج إذن الحركة والتوجيه.',
+    denied: 'إذن البوصلة مرفوض.',
+    unsupported: 'مفيش قراءة بوصلة من الجهاز.',
+    relative: 'البوصلة مش متظبطة على الشمال.',
+    calibrate: 'دقة البوصلة ضعيفة.',
+    noloc: 'مفيش موقع محفوظ.',
+    noheading: 'مفيش قراءة بوصلة من التطبيق.',
+    ready: '',
+    aligned: ''
   };
 
   function qiblaState(s) {
@@ -2316,26 +2316,18 @@
 
   function qiblaPaint() {
     var rose = $('#qibla-rose'), needle = $('#qibla-needle'), dial = $('#qibla-dial');
-    var deg = $('#qibla-live-deg'), delta = $('#qibla-delta');
+    var deg = $('#qibla-live-deg');
     if (!rose || qibla.bearing === null) return;
     var h = (qibla.heading === null) ? 0 : qibla.heading;
     rose.setAttribute('transform', 'rotate(' + (-h).toFixed(1) + ' 120 120)');
-    /* الحروف بتلف مع الدايرة في المكان بس تفضل معدولة، عشان تتقرا */
-    $$('#qibla-rose .qd-card').forEach(function (c) {
-      c.setAttribute('transform', 'rotate(' + h.toFixed(1) + ' ' + c.getAttribute('x') + ' ' + c.getAttribute('y') + ')');
-    });
     if (needle) needle.setAttribute('transform', 'rotate(' + qibla.bearing.toFixed(1) + ' 120 120)');
     if (dial) dial.dataset.live = qibla.heading === null ? '0' : '1';
     if (deg) deg.textContent = Math.round(qibla.bearing) + '°';
-    if (!delta) return;
-    if (qibla.heading === null) { delta.textContent = ''; delta.dataset.near = '0'; return; }
-    var d = ((qibla.bearing - qibla.heading + 540) % 360) - 180;
-    var near = Math.abs(d) <= 5;
-    delta.textContent = near ? QIBLA_MSG.aligned : ('لفّ ' + (d > 0 ? 'يمين' : 'شمال') + ' ' + Math.round(Math.abs(d)) + '°');
-    delta.dataset.near = near ? '1' : '0';
-    /* السطر اللي تحت ميتعارضش مع «أنت في اتجاه القبلة» */
-    var st = $('#qibla-state');
-    if (st && qibla.state === 'ready') st.textContent = near ? '' : QIBLA_MSG.ready;
+    /* القرب من القبلة بيتقال بالضوء مش بالكلام */
+    if (dial) {
+      var d = (qibla.heading === null) ? 999 : Math.abs(((qibla.bearing - qibla.heading + 540) % 360) - 180);
+      dial.dataset.near = (qibla.heading !== null && d <= 5) ? '1' : '0';
+    }
   }
 
   function qiblaFeed(heading, acc) {
@@ -2427,6 +2419,8 @@
 
   function qiblaEnter(name) {
     if (name !== 'qibla' && name !== 'salah') return;
+    /* شاشة القبلة من غير كلام، فالفوتر بيختفي عليها */
+    document.body.classList.toggle('is-qibla', name === 'qibla');
     qiblaCard();
     if (name !== 'qibla') { qiblaStop(); return; }
     if (!qiblaPlace()) { qiblaState('noloc'); qiblaPaint(); return; }
