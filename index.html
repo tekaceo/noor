@@ -37,7 +37,7 @@
   if(t==='cream'||t==='rose') r.className+=' is-light';
 })();
 </script>
-<link rel="stylesheet" href="styles.css?v=52">
+<link rel="stylesheet" href="styles.css?v=53">
 </head>
 <body>
 
@@ -474,19 +474,20 @@
         <p class="set-name">ذكر كل فترة</p>
         <p class="set-sub" id="dhikr-sub">ذكر قصير يظهر فوق الشاشة، ويختفي لوحده.</p>
       </div>
-      <span class="select-wrap">
-        <select class="select" id="dhikr-every" aria-label="فترة الذكر">
-          <option value="0">مقفول</option>
-          <option value="0.5">كل ٣٠ ثانية</option>
-          <option value="1">كل دقيقة</option>
-          <option value="2">كل دقيقتين</option>
-          <option value="3">كل ٣ دقائق</option>
-          <option value="5">كل ٥ دقائق</option>
-          <option value="10">كل ١٠ دقائق</option>
-          <option value="15">كل ربع ساعة</option>
-        </select>
-        <svg class="select-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </span>
+      <button class="sel-btn" id="dhikr-every-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="dhikr-every-list">
+        <span id="dhikr-every-label">كل ٣٠ ثانية</span>
+        <svg class="sel-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="sel-list" id="dhikr-every-list" role="listbox" aria-label="فترة الذكر" hidden>
+      <button class="sel-opt" type="button" role="option" aria-selected="false" data-v="0">مقفول</button>
+      <button class="sel-opt" type="button" role="option" aria-selected="false" data-v="0.5">كل ٣٠ ثانية</button>
+      <button class="sel-opt" type="button" role="option" aria-selected="false" data-v="1">كل دقيقة</button>
+      <button class="sel-opt" type="button" role="option" aria-selected="false" data-v="2">كل دقيقتين</button>
+      <button class="sel-opt" type="button" role="option" aria-selected="false" data-v="3">كل ٣ دقائق</button>
+      <button class="sel-opt" type="button" role="option" aria-selected="false" data-v="5">كل ٥ دقائق</button>
+      <button class="sel-opt" type="button" role="option" aria-selected="false" data-v="10">كل ١٠ دقائق</button>
+      <button class="sel-opt" type="button" role="option" aria-selected="false" data-v="15">كل ربع ساعة</button>
     </div>
     <p class="set-note"><button class="link-btn" id="dhikr-preview" type="button">جرّب الذكر دلوقتي</button></p>
 
@@ -498,11 +499,11 @@
       <svg class="set-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </button>
 
-    <a class="apk-row" href="noor.apk" download>
+    <a class="apk-row" id="apk-row" href="noor.apk" download="noor.apk">
       <span class="apk-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19.5h14"/></svg></span>
       <span class="apk-copy">
         <span class="apk-name">نزّل تطبيق الأندرويد (APK)</span>
-        <span class="apk-sub">نسخة الأندرويد &#183; 1.2 م.ب</span>
+        <span class="apk-sub" id="apk-sub">نسخة الأندرويد <bdi>1.12</bdi> &#183; الحجم <bdi>1.2</bdi> م.ب</span>
       </span>
     </a>
   </div>
@@ -554,6 +555,6 @@
 </div>
 
 <script src="push.js?v=3"></script>
-<script src="app.js?v=52"></script>
+<script src="app.js?v=53"></script>
 </body>
 </html>

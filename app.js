@@ -1661,6 +1661,21 @@
     return 'الإشعارات بتتبعت بس والموقع مفتوح — المتصفحات مش بتسمح لموقع ثابت يبعت إشعار وهو مقفول.';
   }
 
+  /* رقم نسخة الـAPK في مكان واحد — بيتحدّث مع كل بناء جديد */
+  var APK_VERSION = '1.12';
+  var APK_SIZE_MB = '1.2';
+
+  function renderApkMeta() {
+    var row = $('#apk-row'), sub = $('#apk-sub');
+    if (sub) {
+      sub.innerHTML = 'نسخة الأندرويد <bdi>' + APK_VERSION + '</bdi> &#183; الحجم <bdi>' + APK_SIZE_MB + '</bdi> م.ب';
+    }
+    if (row) {
+      row.setAttribute('href', 'noor.apk?v=' + encodeURIComponent(APK_VERSION));
+      row.setAttribute('download', 'noor.apk');
+    }
+  }
+
   function renderNotify() {
     var sw = $('#notify-toggle');
     if (sw) {
@@ -1761,6 +1776,7 @@
     sheet.hidden = !open;
     document.body.style.overflow = open ? 'hidden' : '';
     if (open) renderNotify();
+    else setDhikrList(false);
   }
 
   /* ============================================================
@@ -1813,13 +1829,42 @@
     dhikrTimer = setTimeout(function () { showDhikr(); scheduleDhikr(); }, ms);
   }
 
+  function dhikrOpts() {
+    var list = $('#dhikr-every-list');
+    return list ? list.querySelectorAll('.sel-opt') : [];
+  }
+
+  /* الاختيار بيتعرض في الزرار والقايمة كلها HTML بتاعنا — مفيش بيكر native */
   function renderDhikrSwitch() {
-    var sel = $('#dhikr-every');
-    if (!sel) return;
-    var on = prefOn('adhkar');
-    var every = prefEvery();
-    if (!sel.querySelector('option[value="' + every + '"]')) every = 15;
-    sel.value = on ? String(every) : '0';
+    var label = $('#dhikr-every-label');
+    if (!label) return;
+    var opts = dhikrOpts();
+    var want = prefOn('adhkar') ? String(prefEvery()) : '0';
+    var chosen = null, i;
+    for (i = 0; i < opts.length; i++) {
+      if (opts[i].getAttribute('data-v') === want) { chosen = opts[i]; break; }
+    }
+    if (!chosen) {
+      for (i = 0; i < opts.length; i++) {
+        if (opts[i].getAttribute('data-v') === '15') { chosen = opts[i]; break; }
+      }
+    }
+    for (i = 0; i < opts.length; i++) {
+      opts[i].setAttribute('aria-selected', opts[i] === chosen ? 'true' : 'false');
+    }
+    if (chosen) label.textContent = chosen.textContent;
+  }
+
+  function setDhikrList(open) {
+    var list = $('#dhikr-every-list'), btn = $('#dhikr-every-btn');
+    if (!list || !btn) return;
+    list.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function dhikrListOpen() {
+    var list = $('#dhikr-every-list');
+    return !!list && !list.hidden;
   }
 
   /* ============================================================
@@ -1906,6 +1951,7 @@
      ============================================================ */
   initTheme();
   initPWA();
+  renderApkMeta();
   renderDhikrSwitch();
   renderFasting();
   renderNotify();
@@ -1948,11 +1994,14 @@
   $('#settings-btn').addEventListener('click', function () { openSettings(true); });
   $('#settings-close').addEventListener('click', function () { openSettings(false); });
   $('#settings-sheet').addEventListener('click', function (e) { if (e.target === this) openSettings(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openSettings(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (dhikrListOpen()) { setDhikrList(false); return; }
+    openSettings(false);
+  });
   $('#notify-toggle').addEventListener('click', askNotify);
 
-  $('#dhikr-every').addEventListener('change', function () {
-    var v = parseFloat(this.value);
+  function setDhikrEvery(v) {
     if (isNaN(v) || v < 0) v = 0;
     var on = v > 0;
     if (on) { dhikrEvery = v; store.set('noor.dhikrEvery', dhikrEvery); }
@@ -1968,7 +2017,21 @@
     }
     renderNotify();
     scheduleDhikr();
-  });
+  }
+
+  var everyBtn = $('#dhikr-every-btn');
+  if (everyBtn) {
+    everyBtn.addEventListener('click', function () { setDhikrList(!dhikrListOpen()); });
+  }
+  var everyList = $('#dhikr-every-list');
+  if (everyList) {
+    everyList.addEventListener('click', function (e) {
+      var opt = e.target && e.target.closest ? e.target.closest('.sel-opt') : null;
+      if (!opt) return;
+      setDhikrList(false);
+      setDhikrEvery(parseFloat(opt.getAttribute('data-v')));
+    });
+  }
 
   $('#dhikr-toast').addEventListener('click', function () {
     clearTimeout(dhikrHide);

@@ -1222,13 +1222,16 @@ main::-webkit-scrollbar{display:none}
 #view-adhkar.is-chapter .adhkar-lead,
 #view-adhkar.is-chapter .adhkar-list{display:none}
 
-/* dhikr period select */
-.select-wrap{position:relative;flex:0 0 auto;display:inline-flex;align-items:center}
-.select{
-  appearance:none;
-  -webkit-appearance:none;
+/* dhikr period — in-page dropdown.
+   iOS renders Arabic <option> text inside its native picker reversed and
+   disconnected, so this control never uses a native select on any platform. */
+.sel-btn{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
   padding-block:8px;
-  padding-inline:14px 30px;
+  padding-inline:14px;
   border-radius:999px;
   border:1px solid var(--line-strong);
   background:var(--wash-0);
@@ -1237,21 +1240,56 @@ main::-webkit-scrollbar{display:none}
   font-size:.82rem;
   font-weight:400;
   line-height:1.5;
+  white-space:nowrap;
   cursor:pointer;
   outline:none;
   -webkit-tap-highlight-color:transparent;
   transition:border-color .3s var(--ease),background .3s var(--ease);
 }
-.select:hover{border-color:rgba(var(--accent-rgb),.45);background:var(--wash-1)}
-.select:focus-visible{border-color:rgba(var(--accent-rgb),.6);box-shadow:0 0 0 3px var(--gold-glow)}
-.is-light .select:hover{border-color:rgba(var(--accent-rgb),.5)}
-.select-arrow{
-  position:absolute;
-  inset-inline-end:11px;
-  width:14px;height:14px;
+.sel-btn:hover{border-color:rgba(var(--accent-rgb),.45);background:var(--wash-1)}
+.sel-btn:focus-visible{border-color:rgba(var(--accent-rgb),.6);box-shadow:0 0 0 3px var(--gold-glow)}
+.sel-btn[aria-expanded="true"]{border-color:rgba(var(--accent-rgb),.55);background:var(--wash-1)}
+.is-light .sel-btn:hover{border-color:rgba(var(--accent-rgb),.5)}
+.sel-chev{
+  flex:0 0 auto;
+  width:13px;height:13px;
   fill:none;stroke:var(--gold);stroke-width:1.8;
   stroke-linecap:round;stroke-linejoin:round;
-  pointer-events:none;
+  transition:transform .3s var(--ease);
+}
+.sel-btn[aria-expanded="true"] .sel-chev{transform:rotate(180deg)}
+.sel-list{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:0 0 6px;
+  padding-bottom:2px;
+  animation:selIn .26s var(--ease) both;
+}
+.sel-list[hidden]{display:none}
+@keyframes selIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.sel-opt{
+  padding:10px 8px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--wash-0);
+  color:var(--muted);
+  font-family:var(--ui);
+  font-size:.8rem;
+  font-weight:400;
+  line-height:1.45;
+  text-align:center;
+  cursor:pointer;
+  outline:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:border-color .25s var(--ease),background .25s var(--ease),color .25s var(--ease);
+}
+.sel-opt:hover{color:var(--ink);border-color:var(--line-strong)}
+.sel-opt:focus-visible{border-color:rgba(var(--accent-rgb),.55);color:var(--ink)}
+.sel-opt[aria-selected="true"]{
+  color:var(--ink);
+  border-color:rgba(var(--accent-rgb),.5);
+  background:linear-gradient(180deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.05));
 }
 
 /* android app download — mobile only, deliberately quiet */
